@@ -100,5 +100,5 @@ endmodule
       2) Applying a specific bitwise affine transformation matrix.
     - Instead of calculating all of these values every single clockcycle, a lookuptable is used
       this saves valuable FPGA-resources
-    - For this table I used table 4 of NIST FIPS 197 
+    - For this table I used table 4 of NIST FIPS 197, this was made with the use of a LLM, namely Gemini
 */
