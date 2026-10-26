@@ -108,4 +108,45 @@ module aes_ctr (
             endcase
         end
     end
+
+    // Next State Logic
+    always @(*) begin
+        next_state = state;
+        aes_data_in = ctr_reg;
+
+        case (state)
+            IDLE: begin             // Stays here untill start pulses high
+                if (start) begin
+                    next_state = PROCESS;
+                end
+            end
+
+            PROCESS: begin          // The wrapper is ready to accept a block of data
+                if (data_in_valid) begin
+                    next_state = WAIT_AES;
+                end
+            end
+
+            WAIT_AES: begin         // The 10 round of AES are running here
+                if (aes_done) begin
+                    next_state = OUTPUT_DATA;
+                end
+            end
+
+            OUTPUT_DATA: begin      // This state handles the downstream handshake, 
+                                    // It waits until the receiver is ready to accept the ciphertext.
+                if (data_out_ready) begin
+                    if (last_buffered) begin
+                        next_state = IDLE;      // If this was the last block, it's done
+                    end else begin
+                        next_state = PROCESS;   // If there are still blocks left, it continues 
+                    end
+                end
+            end
+
+            default: begin          // The fallbackstate is IDLE
+                next_state = IDLE;
+            end
+        endcase
+    end
 endmodule
