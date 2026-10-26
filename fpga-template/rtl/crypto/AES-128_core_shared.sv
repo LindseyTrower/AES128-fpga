@@ -13,11 +13,12 @@ module aes128_core (
     localparam ROUND = 2'b10;
     localparam DONE = 2'b11;
 
+    // Temporary registers for the current and the next state
     reg [1:0] state, next_state;
 
     // Internal registers and control wires
     reg [3:0] round_cnt;
-    reg [127:0] current_state;
+    reg [127:0] aes_block; // Stores the 128-bit data block being encrypted
     reg [127:0] current_key;
     reg [127:0] ciphertext_reg;
     reg done_reg;
@@ -35,7 +36,7 @@ module aes128_core (
 
     // Instantiate Single Round Datapath Module
     aes_round u_aes_round (
-        .state_in(current_state),
+        .state_in(aes_block),
         .round_key(next_key),
         .is_last_round(is_last),
         .state_out(round_output)
@@ -51,7 +52,7 @@ module aes128_core (
         if (rst) begin
             state <= IDLE;
             round_cnt <= 4'd1;
-            current_state <= 128'h0;
+            aes_block <= 128'h0;
             current_key <= 128'h0;
             ciphertext_reg <= 128'h0;
             done_reg <= 1'b0;
@@ -63,14 +64,14 @@ module aes128_core (
                     done_reg <= 1'b0;
                     if (start) begin
                         // Initial Round 0: XOR plaintext with master key
-                        current_state <= data_in ^ key;
+                        aes_block <= data_in ^ key;
                         current_key <= key;
                         round_cnt <= 4'd1;
                     end
                 end
 
                 ROUND: begin
-                    current_state <= round_output;
+                    aes_block <= round_output;
                     current_key <= next_key;
                     // Only increment round count if we haven't hit 10 yet
                     if (round_cnt < 4'd10) begin
@@ -79,7 +80,7 @@ module aes128_core (
                 end
 
                 DONE: begin
-                    ciphertext_reg <= current_state;
+                    ciphertext_reg <= aes_block;
                     done_reg <= 1'b1;
                 end
             endcase
