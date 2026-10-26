@@ -30,6 +30,11 @@ module aes_ctr (
     // Temporary registers that hold the current and the next state
     reg [1:0] state, next_state;
 
+    // Internal registers
+    reg [127:0] ctr_reg;                // Keeps track of the active counter value
+    reg [127:0] data_buffered;          // Temporary holders of tge incoming data block when the AES-core is working
+    reg last_buffered;
+
     // Signals from the AES-128 core
     reg aes_start;
     reg [127:0] aes_data_in;
@@ -49,5 +54,13 @@ module aes_ctr (
 
     assign busy = (state != IDLE);
     assign data_in_ready = (state == IDLE) || (state == PROCESS);
-
+    // State Register, every time the clock ticks or reset goes high it updates the 
+    // current state to the next state
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            state <= IDLE;
+        end else begin
+            state <= next_state;
+        end
+    end
 endmodule
