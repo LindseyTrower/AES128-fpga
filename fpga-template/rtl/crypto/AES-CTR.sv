@@ -90,6 +90,9 @@ module aes_ctr (
                     if (data_in_valid && data_in_ready) begin
                         data_buffered <= data_in;           // Save the incoming block
                         last_buffered <= last_block;        // Save the final flag
+                        aes_start <= 1'b1;                  
+                    end else begin
+                        aes_start <= 1'b0;
                     end
                 end
                 /*  
@@ -98,6 +101,7 @@ module aes_ctr (
                 */
                 WAIT_AES: begin
                     data_out_valid <= 1'b0;
+                    aes_start <= 1'b0;
                 end
 
                 OUTPUT_DATA: begin
