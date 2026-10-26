@@ -27,7 +27,27 @@ module aes_ctr (
     parameter WAIT_AES = 2'b10;
     parameter OUTPUT_DATA = 2'b11;
 
-    reg [1:0] state;
-    reg [1:0] next_state;
+    // Temporary registers that hold the current and the next state
+    reg [1:0] state, next_state;
 
-    
+    // Signals from the AES-128 core
+    reg aes_start;
+    reg [127:0] aes_data_in;
+    wire [127:0] aes_data_out;
+    wire aes_done;
+
+    // Instantiate the verified AES-128 core
+    aes128_core u_aes_core (
+        .clk(clk),
+        .rst(rst),
+        .start(aes_start),
+        .key(key),
+        .data_in(aes_data_in),
+        .data_out(aes_data_out),
+        .done(aes_done)
+    );
+
+    assign busy = (state != IDLE);
+    assign data_in_ready = (state == IDLE) || (state == PROCESS);
+
+endmodule
