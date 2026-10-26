@@ -63,4 +63,49 @@ module aes_ctr (
             state <= next_state;
         end
     end
+
+    // Datapath Registers
+    always @(posedge clk or posedge rst) begin
+        // All internal registers are forced to 0 if reset goes high
+        if (rst) begin
+            ctr_reg <= 128'h0;
+            data_buffered <= 128'h0;
+            last_buffered <= 1'b0;
+            data_out <= 128'h0;
+            data_out_valid  <= 1'b0;
+        end else begin
+            case (state)
+                IDLE: begin
+                    data_out_valid <= 1'b0;
+                    if (start) begin
+                        ctr_reg <= nonce_in;                // Load the initial counter
+                    end
+                end
+                /*
+                    It checks if both data_in_valid (from the sender) and data_in_ready (from the FSM) are true
+                    Once that handshake succeeds on a clock edge, it buffers the incoming data block into data_buffered
+                    and saves whether this is the last_block of the stream.
+                */
+                PROCESS: begin
+                    if (data_in_valid && data_in_ready) begin
+                        data_buffered <= data_in;           // Save the incoming block
+                        last_buffered <= last_block;        // Save the final flag
+                    end
+                end
+                /*  
+                    This ensures that while the 10 rounds are running for the current counter block
+                    data_out_valid stays low
+                */
+                WAIT_AES: begin
+                    data_out_valid <= 1'b0;
+                end
+
+                OUTPUT_DATA: begin
+                    data_out <= aes_data_out ^ data_buffered;   // CTR mode: XOR input data with the AES keystream
+                    data_out_valid <= 1'b1;                     // Output that signals the data is ready
+                    ctr_reg <= ctr_reg + 1'b1;                  // Increment the counter for the next block
+                end
+            endcase
+        end
+    end
 endmodule
