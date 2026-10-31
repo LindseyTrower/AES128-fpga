@@ -1,4 +1,4 @@
-module aes_sbox (
+module aes_sbox(
     input  wire [7:0] in,
     output wire [7:0] out
 );

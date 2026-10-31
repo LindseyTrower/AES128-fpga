@@ -1,3 +1,26 @@
+/* 
+Topmodule aes128_core:
+    input wire clk:
+        - This is the system clock signal
+        - This drives the sequential logic and state transitions of the core on
+          every rising edge (of the clock (posedge))
+    input wire rst:
+        - This is an active high reset (asynchronous)
+        - This is used to return the core back to its initial/idle state
+    input wire start:
+        - Pulse high to begin encryption so a new 10-round of AES commences
+    input wire [127:0] key:
+        - This is the 128 bit master key which gets expanded into roundkeys by the 
+          KEYEXPANSION
+    input wire [127:0] data_in:
+        - This is just your input data
+    output wire [127:0] data_out:
+        - This is your data after the encryption sequence has finished
+    output wire done:
+        - This goes high when the encryption is complete, the data is ready on
+          data_out      
+*/
+
 module aes128_core (
     input wire clk,
     input wire rst,
@@ -13,7 +36,7 @@ module aes128_core (
     localparam ROUND = 2'b10;
     localparam DONE = 2'b11;
 
-    // Temporary registers for the current and the next state
+    // Current state and next state of the FSM    
     reg [1:0] state, next_state;
 
     // Internal registers and control wires
@@ -23,21 +46,21 @@ module aes128_core (
     reg [127:0] ciphertext_reg;
     reg done_reg;
 
-    wire [127:0] next_key;
+    wire [127:0] round_key;
     wire [127:0] round_output;
     wire is_last;
 
     // Instantiate Key Expansion Module
-    key_expansion u_key_exp (
+    key_expansion u_key_exp(
         .key_in(current_key),
         .round(round_cnt),
-        .key_out(next_key)
+        .key_out(round_key)
     );
 
     // Instantiate Single Round Datapath Module
-    aes_round u_aes_round (
+    aes_round u_aes_round(
         .state_in(aes_block),
-        .round_key(next_key),
+        .round_key(round_key),
         .is_last_round(is_last),
         .state_out(round_output)
     );
@@ -63,7 +86,7 @@ module aes128_core (
                 IDLE: begin
                     done_reg <= 1'b0;
                     if (start) begin
-                        // Initial Round 0: XOR plaintext with master key
+                        // Initial Round 0: AddRoundKey of the plaintext with master key
                         aes_block <= data_in ^ key;
                         current_key <= key;
                         round_cnt <= 4'd1;
@@ -72,7 +95,7 @@ module aes128_core (
 
                 ROUND: begin
                     aes_block <= round_output;
-                    current_key <= next_key;
+                    current_key <= round_key;
                     // Only increment round count if we haven't hit 10 yet
                     if (round_cnt < 4'd10) begin
                         round_cnt <= round_cnt + 4'd1;
@@ -109,27 +132,3 @@ module aes128_core (
     end
 
 endmodule
-
-/* 
-Topmodule aes128_core:
-    input wire clk:
-        - This is the system clock signal
-        - This drives the sequential logic and state transitions of the core on
-          every rising edge (of the clock (posedge))
-    input wire rst:
-        - This is a active high reset (asynchronous)
-        - This is used to return the core back to its initial/idle state
-    input wire start:
-        - Pulse high to begin encryption so a new 10-round of AES commences
-    input wire [127:0] key:
-        - This is the 128 bit masterkey which gets expanded into roundkeys by the 
-          KEYEXPANSION
-    input wire [127:0] data_in:
-        - This is just your input data
-    output wire [127:0] data_out:
-        - This is your date after the encyption sequence has finished
-    output wire done:
-        - This is 
-        - This goes high when the encryption is complete, the data is ready on
-          data_out      
-*/
