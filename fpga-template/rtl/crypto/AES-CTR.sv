@@ -22,17 +22,17 @@ module aes_ctr (
 
     // FSM State Parameters + current and next states
     // The size of the state is two bits cause there are 4 possible states
-    parameter IDLE = 2'b00;
-    parameter PROCESS = 2'b01;
-    parameter WAIT_AES = 2'b10;
-    parameter OUTPUT_DATA = 2'b11;
+    localparam IDLE = 2'b00;
+    localparam PROCESS = 2'b01;
+    localparam WAIT_AES = 2'b10;
+    localparam OUTPUT_DATA = 2'b11;
 
-    // Temporary registers that hold the current and the next state
+    // FSM state register and next-state signal
     reg [1:0] state, next_state;
 
     // Internal registers
     reg [127:0] ctr_reg;                // Keeps track of the active counter value
-    reg [127:0] data_buffered;          // Temporary holders of tge incoming data block when the AES-core is working
+    reg [127:0] data_buffered;          // Temporary holders of the incoming data block when the AES-core is working
     reg last_buffered;
 
     // Signals from the AES-128 core
@@ -42,7 +42,7 @@ module aes_ctr (
     wire aes_done;
 
     // Instantiate the verified AES-128 core
-    aes128_core u_aes_core (
+    aes128_core u_aes_core(
         .clk(clk),
         .rst(rst),
         .start(aes_start),
@@ -53,7 +53,7 @@ module aes_ctr (
     );
 
     assign busy = (state != IDLE);
-    assign data_in_ready = (state == IDLE) || (state == PROCESS);
+    assign data_in_ready = (state == PROCESS);
     // State Register, every time the clock ticks or reset goes high it updates the 
     // current state to the next state
     always @(posedge clk or posedge rst) begin
@@ -73,7 +73,9 @@ module aes_ctr (
             last_buffered <= 1'b0;
             data_out <= 128'h0;
             data_out_valid  <= 1'b0;
+            aes_start <= 1'b0;
         end else begin
+            aes_start <= 1'b0;                              // Default to 0, only set to 1 in PROCESS state when data is valid
             case (state)
                 IDLE: begin
                     data_out_valid <= 1'b0;
@@ -91,23 +93,17 @@ module aes_ctr (
                         data_buffered <= data_in;           // Save the incoming block
                         last_buffered <= last_block;        // Save the final flag
                         aes_start <= 1'b1;                  
-                    end else begin
-                        aes_start <= 1'b0;
                     end
                 end
-                /*  
-                    This ensures that while the 10 rounds are running for the current counter block
-                    data_out_valid stays low
-                */
-                WAIT_AES: begin
-                    data_out_valid <= 1'b0;
-                    aes_start <= 1'b0;
-                end
 
-                OUTPUT_DATA: begin
+                WAIT_AES: begin
                     data_out <= aes_data_out ^ data_buffered;   // CTR mode: XOR input data with the AES keystream
                     data_out_valid <= 1'b1;                     // Output that signals the data is ready
                     ctr_reg <= ctr_reg + 1'b1;                  // Increment the counter for the next block
+                end
+
+                OUTPUT_DATA: begin
+                    if (data_out_ready) data_out_valid <= 1'b0;   // handshake done
                 end
             endcase
         end
@@ -119,7 +115,7 @@ module aes_ctr (
         aes_data_in = ctr_reg;
 
         case (state)
-            IDLE: begin             // Stays here untill start pulses high
+            IDLE: begin             // Stays here until start pulses high
                 if (start) begin
                     next_state = PROCESS;
                 end
@@ -131,7 +127,7 @@ module aes_ctr (
                 end
             end
 
-            WAIT_AES: begin         // The 10 round of AES are running here
+            WAIT_AES: begin         // The 10 rounds of AES are running here
                 if (aes_done) begin
                     next_state = OUTPUT_DATA;
                 end
@@ -148,7 +144,7 @@ module aes_ctr (
                 end
             end
 
-            default: begin          // The fallbackstate is IDLE
+            default: begin          // The fallback state is IDLE
                 next_state = IDLE;
             end
         endcase
