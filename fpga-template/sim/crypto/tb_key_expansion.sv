@@ -7,7 +7,7 @@ module tb_key_expansion();
     wire [127:0] key_out;
 
     // Instantiate the Unit Under Test (UUT)
-    key_expansion uut (
+    key_expansion uut(
         .key_in(key_in),
         .round(round),
         .key_out(key_out)
@@ -16,7 +16,7 @@ module tb_key_expansion();
     integer i;
 
     initial begin
-        // Initialize with the official NIST FIPS-197 Master Key (Round 0)
+        // Initialize with the official NIST FIPS-197 Master Key, Appendix A.1 (Round 0)
         key_in = 128'h2b7e151628aed2a6abf7158809cf4f3c;
         $display("Master Key (Round 0): %h", key_in);
         // Loop through rounds 1 to 10 iteratively

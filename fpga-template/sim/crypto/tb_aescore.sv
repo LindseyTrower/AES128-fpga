@@ -37,10 +37,10 @@ module tb_aes128_core();
 
     initial begin
         // Initialize Signals
-        clk     = 0;
-        rst     = 1;
-        start   = 0;
-        key     = 128'h0;
+        clk = 0;
+        rst = 1;
+        start = 0;
+        key = 128'h0;
         data_in = 128'h0;
 
         // Apply Reset
@@ -48,18 +48,17 @@ module tb_aes128_core();
         rst = 0;
         #20;
 
-        // Official NIST FIPS-197 Test Vector
-        key     = 128'h2b7e151628aed2a6abf7158809cf4f3c;
+       // Apply inputs and pulse start for exactly one clock cycle
+        @(negedge clk);                                     
+        key = 128'h2b7e151628aed2a6abf7158809cf4f3c;        // Official NIST Test Vector (NIST SP 800-38A, Appendix F.1.1)
         data_in = 128'h6bc1bee22e409f96e93d7e117393172a;
-
-        @(posedge clk);     // Pulse Start for 1 clock cycle
         start = 1;
-        @(posedge clk);
+        @(negedge clk);
         start = 0;
-        @(posedge done);    // Wait until 'done' signal goes high
-        #1;                 // Small stabilization delay
+        @(posedge done);                                    // Wait until 'done' signal goes high
+        #1;                                                 // Small stabilization delay
 
-        // Check against expected NIST FIPS-197 ciphertext
+        // Check against expected NIST ciphertext (NIST SP 800-38A, Appendix F.1.1)
         if (data_out === 128'h3ad77bb40d7a3660a89ecaf32466ef97) begin
             $display("PASS");
         end else begin
