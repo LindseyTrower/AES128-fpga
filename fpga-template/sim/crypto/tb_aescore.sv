@@ -30,7 +30,7 @@ module tb_aes128_core();
         wait (uut.state == 2'b10);              // Wait until the FSM enters the ROUND state (state == 2'b10)
         for (i = 1; i <= 10; i = i + 1) begin
             #1; // Small delay for register stabilization after clock edge
-            $display("Round %0d | State: %h | Key: %h", uut.round_cnt, uut.current_state, uut.current_key);
+            $display("Round %0d | State: %h | Key: %h", uut.round_cnt, uut.aes_block, uut.current_key);
             @(posedge clk);
         end
     end
