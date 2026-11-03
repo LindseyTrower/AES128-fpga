@@ -74,7 +74,11 @@ module aes_ctr (
             data_out <= 128'h0;
             data_out_valid  <= 1'b0;
             aes_start <= 1'b0;
+            aes_data_in <= 128'h0;
         end else begin
+            // Debug to watch the flag changes:
+            // $display("[FSM DEBUG] Time: %0t | State: %0d | aes_done: %b | data_out_valid: %b", 
+            //    $time, state, aes_done, data_out_valid);
             aes_start <= 1'b0;                              // Default to 0, only set to 1 in PROCESS state when data is valid
             case (state)
                 IDLE: begin
@@ -92,18 +96,24 @@ module aes_ctr (
                     if (data_in_valid && data_in_ready) begin
                         data_buffered <= data_in;           // Save the incoming block
                         last_buffered <= last_block;        // Save the final flag
-                        aes_start <= 1'b1;                  
+                        aes_start <= 1'b1;
+                        aes_data_in <= ctr_reg;             // Feed current counter to AES                  
                     end
                 end
 
+                // Inside your Datapath Registers block:
                 WAIT_AES: begin
-                    data_out <= aes_data_out ^ data_buffered;   // CTR mode: XOR input data with the AES keystream
-                    data_out_valid <= 1'b1;                     // Output that signals the data is ready
-                    ctr_reg <= ctr_reg + 1'b1;                  // Increment the counter for the next block
+                    if (aes_done) begin
+                        data_out <= aes_data_out ^ data_buffered;   // CTR mode: XOR input data with the AES keystream
+                        data_out_valid <= 1'b1;                     // Output that signals the data is ready
+                        ctr_reg <= ctr_reg + 1'b1;                  // Increment the counter ONCE for the next block
+                    end
                 end
 
                 OUTPUT_DATA: begin
-                    if (data_out_ready) data_out_valid <= 1'b0;   // handshake done
+                    if (data_out_ready) begin
+                        data_out_valid <= 1'b0;   // handshake done
+                    end
                 end
             endcase
         end
@@ -112,7 +122,6 @@ module aes_ctr (
     // Next State Logic
     always @(*) begin
         next_state = state;
-        aes_data_in = ctr_reg;
 
         case (state)
             IDLE: begin             // Stays here until start pulses high
@@ -122,7 +131,7 @@ module aes_ctr (
             end
 
             PROCESS: begin          // The wrapper is ready to accept a block of data
-                if (data_in_valid) begin
+                if (data_in_valid && data_in_ready) begin
                     next_state = WAIT_AES;
                 end
             end
