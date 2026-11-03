@@ -124,3 +124,114 @@ endmodule
 The testbench instantiates the aes128_core module. A 100 MHz clock (10 ns period) is made, cause it is required to drive the sequential logic and FSM. The testbench execution is split into two concurrent initial blocks.
 In the first one progress of the encryption is tracked. It waits until the FSM is in the ROUND state and then, each round, prints the round counter, the current data block (state) and the current round key.
 In the second one the signals are initialized and then the reset is done. After that, the NIST SP 800-38A (Appendix F.1.1) test vector is loaded. The inputs are applied at the falling edge of the clock. so there is no race between testbench and DUT. This was a recommondation from Claude when reviewing the code of this testbench. The start signal is pulsed for 1 clock cycle, after that the testbench waits for the rising edge of the core's done signal. Finally, the data_out is checked against the expected result.
+
+## 3. tb_aescore_2
+The code for the second testbench for the AES core is the following: 
+
+```systemverilog
+`timescale 1ns / 1ps
+
+module tb_aes128_core2();
+
+    reg clk;
+    reg rst;
+    reg start;
+    reg [127:0] key;
+    reg [127:0] data_in;
+    wire [127:0] data_out;
+    wire done;
+
+    // Instantiate the Unit Under Test (UUT)
+    aes128_core uut(
+        .clk(clk),
+        .rst(rst),
+        .start(start),
+        .key(key),
+        .data_in(data_in),
+        .data_out(data_out),
+        .done(done)
+    );
+
+    // Clock Generation: 100 MHz (10ns period)
+    always #5 clk = ~clk;
+
+    initial begin
+        // 1. Initialize Signals
+        clk = 0;
+        rst = 1;
+        start = 0;
+        key = 128'h0;
+        data_in = 128'h0;
+
+        // Apply Reset
+        #20;
+        rst = 0;
+        #20;
+
+        $display("Starting Multi-Vector AES-128 Core Verification");
+
+        // TEST VECTOR 1: NIST SP 800-38A Appendix F.1.1
+        @(negedge clk);
+        key = 128'h2b7e151628aed2a6abf7158809cf4f3c;
+        data_in = 128'h6bc1bee22e409f96e93d7e117393172a;
+        start = 1;
+        
+        @(negedge clk);
+        start = 0;
+
+        @(posedge done);
+        #1; // Stabilization delay
+
+        if (data_out === 128'h3ad77bb40d7a3660a89ecaf32466ef97) begin
+            $display("[TEST 1] PASSED");
+        end else begin
+            $display("[TEST 1] FAILED | Got: %h", data_out);
+        end
+        #20; // Brief gap before next test
+
+
+        // TEST VECTOR 2: NIST SP 800-38A Appendix F.1.2
+        @(negedge clk);
+        key = 128'h2b7e151628aed2a6abf7158809cf4f3c;
+        data_in = 128'hae2d8a571e03ac9c9eb76fac45af8e51;
+        start = 1;
+        
+        @(negedge clk);
+        start = 0;
+
+        @(posedge done);
+        #1;
+
+        if (data_out === 128'hf5d3d58503b9699de785895a96fdbaaf) begin
+            $display("[TEST 2] PASSED");
+        end else begin
+            $display("[TEST 2] FAILED | Got: %h", data_out);
+        end
+        #20;
+
+
+        // TEST VECTOR 3: Custom / Edge Case (e.g., All Zeros)
+        @(negedge clk);
+        key = 128'h00000000000000000000000000000000;
+        data_in = 128'h00000000000000000000000000000000;
+        start = 1;
+        
+        @(negedge clk);
+        start = 0;
+
+        @(posedge done);
+        #1;
+
+        if (data_out === 128'h66e94bd4ef8a2c3b884cfa59ca342b2e) begin
+            $display("[TEST 3] PASSED");
+        end else begin
+            $display("[TEST 3] FAILED | Got: %h", data_out);
+        end
+        
+        $display("All test sequences completed.");
+        $finish;
+    end
+
+endmodule
+```
+Where the previous testbench (tb_aescore), which only sent a single block, this testbench sends multiple test vectors in a row to test that sending multiple blocks in a row causes no issues. For this 2 standard test vectors from the NIST SP 800-38A document were taken (Appendix F.1.1 and F.1.2) aswell as an 'edge-case' consisting of zeros for both thekey and the block.
