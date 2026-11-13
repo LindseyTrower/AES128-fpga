@@ -19,7 +19,7 @@ module aes_sbox(
     end
 endmodule
 ```
-The S-box module takes an 8-bit input. The input is considered an element of the Galois field GF(2^8) definied modulo the irreducible polynomial x^8 + x^4 + x^3 + x + 1.The first step is the computation of the multiplicative inverse of the input in this field (with 0 mapped to 0). After this, this inverse is multiplied by a constant 8×8 binary matrix over GF(2^8) (affine transformation). In the last step it is XORed with the constant 0x63 (which is written as a bit-vector in NIST FIPS 197).
+The S-box module takes an 8-bit input. The input is considered an element of the Galois field GF(2^8) definied modulo the irreducible polynomial x^8 + x^4 + x^3 + x + 1. The first step is the computation of the multiplicative inverse of the input in this field (with 0 mapped to 0). After this, this inverse is multiplied by a constant 8×8 binary matrix over GF(2^8) (affine transformation). In the last step it is XORed with the constant 0x63 (which is written as a bit-vector in NIST FIPS 197).
 Instead of performing all of these operations each time the S-box is required, a look-up table (LUT) is used. In this case the LUT is called sbox which storesa 256 elements of 8-bit.
 To save time on writing all of these 256 values an LLM, namely Gemini, was used to speed up the process. The values were found in table 4 of the NIST FIPS 197 (Advanced Encryption Standard) document.
 An alternative to writing all of these values out, is a text file from which the values can be uploaded using $readmemh("sbox.hex", sbox).
@@ -37,15 +37,17 @@ module aes_subbytes(
     generate                                                
         for (i = 0; i < 16; i = i + 1) begin : sbox_gen     // You create 16 copies of your S-box
             aes_sbox u_sbox (                               // You slice the 128-bit input into 16 bytes and do S-Box for each of the bytes
-                .in(in[(127 - i*8) -: 8]),                  
-                .out(out[(127 - i*8) -: 8])
+                .in(in[127 - i*8 : 120 - i*8]),                  
+                .out(out[127 - i*8 : 120 - i*8])
             );
         end
     endgenerate
 endmodule
 ```
-The SubBytes module takes a 128-bit state as input. This input is split up into 16 bytes. Each of the bytes its Sbox computed. The module uses a generate loop and creates 16 separate S-box instances that operate in parallel, one per state byte.
+The SubBytes module takes a 128-bit state as input. This input is split up into 16 bytes. The Sbox is computed for each one of the 16 bytes. The module uses a generate loop and creates 16 separate S-box instances that operate in parallel, one per state byte.
 The expression [(127 - i*8) -: 8] means that it selects the bits starting from 127 - 8*i and continues downwards until there are 8 bits. For example, for i=0 this would be [127:120], for i=1 this would be [119:112], etc. This can also be written as [127 - i*8 : 120 - i*8], [(120 - i*8) +: 8] or [(15 - i)*8 +: 8], all of these notations are equivalent.
+
+Note: The original notation inside the loop was [(127 - i*8) -: 8], seeing as this is a bit more confusing than [127 - i*8 : 120 - i*8] it was changed.
 
 
 ## 3. Shiftrows
@@ -68,7 +70,7 @@ module aes_shiftrows(
     };
 endmodule
 ```
-The ShiftRows module uses the 16-byte state as its input. These bytes are organized in a 4×4 matrix, which is filled column-wise, as depicted in table 1. Each row is then rotated cyclically to the left according to its the row number. This means row 0 stays in place, row 1 is shifted left 1 position, etc.
+The ShiftRows module uses the 16-byte state as its input. These bytes are organized in a 4×4 matrix, which is filled column-wise, as depicted in table 1. Each row is then rotated cyclically to the left according to its the row number. This means row 0 stays in place, row 1 is shifted left by 1 position, etc.
 The tables below show where each byte is placed after the ShiftRows routine:
 
 | | col 0 | col 1 | col 2 | col 3 |
@@ -98,7 +100,7 @@ module aes_mixcolumns(
     output wire [127:0] out
 );
     /*  Helper function for Galois Field multiplication by 2 (xtime)
-        In the Galois Field GF(2^8) multiplying by x is equivalent to multiplying by 2
+        In the Galois Field GF(2^8) modulo the polynomial x^8 + x^4 + x^3 + x + 1 multiplying by x is equivalent to multiplying by 2
         the conditional checks the Most Significant Bit (MSB) using a bitwise AND with 8'h80 (10000000b)
         (This gives a nonzero if the MSB is 1 and gives a zero if the MSB is 0 and then does the correct shift)
     
@@ -305,7 +307,7 @@ Topmodule aes128_core:
         - Pulse high to begin encryption so a new 10-round of AES commences
     input wire [127:0] key:
         - This is the 128 bit master key which gets expanded into round key by the 
-          key expansion
+          key expansion module
     input wire [127:0] data_in:
         - This is just your input data
     output wire [127:0] data_out:
@@ -354,7 +356,7 @@ module aes128_core (
     // Instantiate Single Round Datapath Module
     aes_round u_aes_round(
         .state_in(aes_block),
-        .round_key(round_key),
+        .rou(round_key),
         .is_last_round(is_last),
         .state_out(round_output)
     );
@@ -381,6 +383,7 @@ module aes128_core (
                     done_reg <= 1'b0;
                     if (start) begin
                         // Initial Round 0: AddRoundKey of the plaintext with master key
+                        // This avoids needing to make multiple multiplexers in AES round to bypass everything except AddRoundKe
                         aes_block <= data_in ^ key;
                         current_key <= key;
                         round_cnt <= 4'd1;
@@ -409,12 +412,16 @@ module aes128_core (
         next_state = state;
         case (state)
             IDLE: begin
-                if (start) next_state = ROUND;
+                if (start) begin
+                    next_state = ROUND;
+                end
             end
 
             ROUND: begin
                 // Transition to DONE exactly when round 10 completes
-                if (round_cnt == 4'd10) next_state = DONE;
+                if (round_cnt == 4'd10) begin
+                    next_state = DONE;
+                end
             end
 
             DONE: begin

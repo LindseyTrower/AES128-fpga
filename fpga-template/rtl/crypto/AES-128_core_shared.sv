@@ -11,7 +11,7 @@ Topmodule aes128_core:
         - Pulse high to begin encryption so a new 10-round of AES commences
     input wire [127:0] key:
         - This is the 128 bit master key which gets expanded into roundkeys by the 
-          KEYEXPANSION
+          key expansion module
     input wire [127:0] data_in:
         - This is just your input data
     output wire [127:0] data_out:
@@ -87,6 +87,7 @@ module aes128_core (
                     done_reg <= 1'b0;
                     if (start) begin
                         // Initial Round 0: AddRoundKey of the plaintext with master key
+                        // This avoids needing to make multiple multiplexers in AES round to bypass everything except AddRoundKe
                         aes_block <= data_in ^ key;
                         current_key <= key;
                         round_cnt <= 4'd1;
@@ -115,12 +116,16 @@ module aes128_core (
         next_state = state;
         case (state)
             IDLE: begin
-                if (start) next_state = ROUND;
+                if (start) begin
+                    next_state = ROUND;
+                end
             end
 
             ROUND: begin
                 // Transition to DONE exactly when round 10 completes
-                if (round_cnt == 4'd10) next_state = DONE;
+                if (round_cnt == 4'd10) begin
+                    next_state = DONE;
+                end
             end
 
             DONE: begin

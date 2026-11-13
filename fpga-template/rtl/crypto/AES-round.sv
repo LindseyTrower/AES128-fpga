@@ -7,8 +7,8 @@ module aes_subbytes(
     generate                                                // Elaboration-time loop index, creates no hardware itself
         for (i = 0; i < 16; i = i + 1) begin : sbox_gen     // You create 16 copies of your S-box
             aes_sbox u_sbox (                               // You slice the 128-bit input into 16 bytes and do S-Box for each of the bytes
-                .in(in[(127 - i*8) -: 8]),
-                .out(out[(127 - i*8) -: 8])
+                .in(in[127 - i*8 : 120 - i*8]),
+                .out(out[127 - i*8 : 120 - i*8])
             );
         end
     endgenerate
@@ -38,7 +38,7 @@ module aes_mixcolumns(
     output wire [127:0] out
 );
     /*  Helper function for Galois Field multiplication by 2 (xtime)
-        In the Galois Field GF(2^8) multiplying by x is equivalent to multiplying by 2
+        In the Galois Field GF(2^8) modulo the polynomial x^8 + x^4 + x^3 + x + 1 multiplying by x is equivalent to multiplying by 2
         the conditional checks the Most Significant Bit (MSB) using a bitwise AND with 8'h80 (10000000b)
         (This gives a nonzero if the MSB is 1 and gives a zero if the MSB is 0 and then does the correct shift)
     
