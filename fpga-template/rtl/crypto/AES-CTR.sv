@@ -9,8 +9,8 @@ module aes_ctr (
     
     // Input Stream Interface
     input wire [127:0] data_in,         // Incoming data block
-    input wire data_in_valid,           // flag/boolean indicating if valid data is present
-    input wire last_block,              // flag/boolean indicating when it is the final block being sent
+    input wire data_in_valid,           // flag (boolean) indicating if valid data is present
+    input wire last_block,              // flag (boolean) indicating when it is the final block being sent
     output wire data_in_ready,          // Output that shows it's ready for the next block
     
     // Output Stream Interface
