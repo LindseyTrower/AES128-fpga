@@ -176,5 +176,71 @@ module MACGeneration #(parameter int MLen_W = 32)(
         end
     end
 
+// FSM Combinational Next-State Logic
+    always @(*) begin
+        next_state = state;
+        aes_start = 1'b0;
+        aes_in = '0;
+        blk_ready = 1'b0;
+        T_valid  = 1'b0;
+        is_last_block = 1'b0;
+
+        case (state)
+            IDLE: begin
+                if (start) begin
+                    next_state = GEN_L;
+                end
+            end
+
+            GEN_L: begin
+                // Encrypt 128'h0 to generate L for subkeys
+                aes_in = 128'h0;
+                aes_start = 1'b1; // Trigger AES for zero block
+                if (aes_done) begin
+                    next_state = PROCESS;
+                end
+            end
+
+            PROCESS: begin
+                // Check if currently the last block is being handled
+                if (block_counter == total_blocks - 1) begin
+                    is_last_block = 1'b1;
+                end else begin
+                    is_last_block = 1'b0;
+                end
+
+                blk_ready = 1'b1; // Ready to accept message blocks
+
+                if (blk_valid) begin
+                    aes_start = 1'b1;
+                    if (!is_last_block) begin
+                        // Intermediate block: Y = X_reg XOR M_i
+                        aes_in = X_reg ^ blk_data;
+                    end else begin
+                        // Final block: Y = M_out XOR X_reg
+                        aes_in = X_reg ^ M_out;
+                        next_state = FINAL_BLOCK;
+                    end
+                end
+            end
+
+            FINAL_BLOCK: begin
+                // Wait for the final AES encryption to finish
+                aes_start = 1'b0;
+                if (aes_done) begin
+                    next_state = DONE;
+                end
+            end
+
+            DONE: begin
+                T_valid = 1'b1;
+                if (T_ready) begin
+                    next_state = IDLE;
+                end
+            end
+
+            default: next_state = IDLE;
+        endcase
+    end
 
 endmodule
