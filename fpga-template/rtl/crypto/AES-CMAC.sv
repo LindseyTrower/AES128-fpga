@@ -214,7 +214,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
 
                 if (blk_valid) begin
                     if (is_last_block) begin
-                        next_state = FINAL_BLOCK
+                        next_state = FINAL_BLOCK;
                     end else begin
                         next_state = WAIT_AES;
                     end
@@ -223,7 +223,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
 
             WAIT_AES: begin
                 if (aes_done) begin
-                    next_state <= PROCESS;
+                    next_state = PROCESS;
                 end
             end
 
