@@ -3,28 +3,29 @@
 module tb_aes_ctr();
 
     // Testbench signals
-    reg clk;
-    reg rst;
-    reg start;
-    reg [127:0] key;
-    reg [127:0] nonce_in;
+    logic clk;
+    logic rst;
+    logic start;
+    logic [127:0] key;
+    logic [127:0] nonce_in;
     
     // Input stream signals
-    reg [127:0] data_in;
-    reg data_in_valid;
-    reg last_block;
-    wire data_in_ready;
+    logic [127:0] data_in;
+    logic data_in_valid;
+    logic last_block;
+    logic [4:0] last_bytes;
+    logic data_in_ready;
     
     // Output stream signals
-    wire [127:0] data_out;
-    wire data_out_valid;
-    reg data_out_ready;
-    wire busy;
+    logic [127:0] data_out;
+    logic data_out_valid;
+    logic data_out_ready;
+    logic busy;
 
     // Variable for selfchecking and a reference Array
     integer index = 0;
     integer errors = 0;
-    reg [127:0] expected_ciphertext [0:2];
+    logic [127:0] expected_ciphertext [0:2];
 
     // Instantiate the AES-CTR streaming wrapper
     aes_ctr u_dut (
@@ -36,6 +37,7 @@ module tb_aes_ctr();
         .data_in(data_in),
         .data_in_valid(data_in_valid),
         .last_block(last_block),
+        .last_bytes(last_bytes)
         .data_in_ready(data_in_ready),
         .data_out(data_out),
         .data_out_valid(data_out_valid),

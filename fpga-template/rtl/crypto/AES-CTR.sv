@@ -1,23 +1,22 @@
-`timescale 1ns/1ps
-
 module aes_ctr (
-    input wire clk,
-    input wire rst,                     // Active-high reset
-    input wire start,                   // Pulse to initialize a new stream
-    input wire [127:0] key,             // 128-bit master key
-    input wire [127:0] nonce_in,        // Initial counter/nonce(= number + once) block
+    input logic clk,                    // System clock
+    input logic rst,                    // Active-high reset (asynchronous)
+    input logic start,                  // One-cycle pulse, only accepted in IDLE
+    input logic [127:0] key,            // 128-bit master key
+    input logic [127:0] nonce_in,       // Initial counter block (nonce = number used once)
     
     // Input Stream Interface
-    input wire [127:0] data_in,         // Incoming data block
-    input wire data_in_valid,           // flag (boolean) indicating if valid data is present
-    input wire last_block,              // flag (boolean) indicating when it is the final block being sent
-    output wire data_in_ready,          // Output that shows it's ready for the next block
+    input logic [127:0] data_in,        // Block to process, sampled when data_in_valid && data_in_ready
+    input logic data_in_valid,          // flag (boolean) indicating if data_in holds a valid block of data
+    input logic last_block,             // flag (boolean) indicating when it is the final block being sent
+    input logic [4:0] last_bytes,       // Number of valid bytes in the last block (1-16) 
+    output logic data_in_ready,         // Output that shows it can accept the next block (PROCESS)
     
     // Output Stream Interface
-    output reg [127:0] data_out,        // The processed output and its valid flag 
-    output reg data_out_valid,          
-    input wire data_out_ready,          // Tells the wrapper its ready to accept the output
-    output wire busy                    // Goes high when the wrapper is processing a stream
+    output logic [127:0] data_out,      // The processed output and its valid flag 
+    output logic data_out_valid,        // High when data_out is valid that the reciever hasnt accepted yet
+    input logic data_out_ready,         // It can accept a block of data this cycle
+    output logic busy                   // Goes high when the wrapper is processing a stream (state != IDLE)
 );
 
     // FSM State Parameters + current and next states
@@ -28,20 +27,22 @@ module aes_ctr (
     localparam OUTPUT_DATA = 2'b11;
 
     // FSM state register and next-state signal
-    reg [1:0] state, next_state;
+    logic [1:0] state, next_state;
 
     // Internal registers
-    reg [127:0] ctr_reg;                // Keeps track of the active counter value
-    reg [127:0] data_buffered;          // Temporary holders of the incoming data block when the AES-core is working
-    reg last_buffered;
+    logic [127:0] ctr_reg;              // Keeps track of the active counter value
+    logic [127:0] data_buffered;        // Temporary holders of the incoming data block when the AES-core is working
+    logic last_buffered;
+    logic [4:0] bytes_buffered;         // Number of valid bytes in the buffered block, 16 for every block except a partial last one
+    logic [127:0] mask;                 // Byte mask built from bytes_buffered, 8'hFF for a valid byte and 8'h00 for an unused one
 
     // Signals from the AES-128 core
-    reg aes_start;
-    reg [127:0] aes_data_in;
-    wire [127:0] aes_data_out;
-    wire aes_done;
+    logic aes_start;
+    logic [127:0] aes_data_in;
+    logic [127:0] aes_data_out;
+    logic aes_done;
 
-    // Instantiate the verified AES-128 core
+    // Instantiate the verified (against SP 800-38A vectors) AES-128 core
     aes128_core u_aes_core(
         .clk(clk),
         .rst(rst),
@@ -54,9 +55,23 @@ module aes_ctr (
 
     assign busy = (state != IDLE);
     assign data_in_ready = (state == PROCESS);
-    // State Register, every time the clock ticks or reset goes high it updates the 
-    // current state to the next state
-    always @(posedge clk or posedge rst) begin
+
+    // Mask generation
+    // The first bytes_buffered bytes, starting at the most significant byte data[127:120],
+    // get 8'hFF and the remaining bytes get 8'h00. For a full block the mask is all ones,
+    // so XORing would do nothing.
+    always_comb begin
+        mask = 128'h0;
+        for (int i = 0; i < 16; i++) begin
+            if (i < bytes_buffered) begin
+                mask[127 - i*8 -: 8] = 8'hFF;
+            end
+        end
+    end
+
+    // Updates the state on the rising clock edge
+    // Reset forces IDLE immediately.
+    always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
             state <= IDLE;
         end else begin
@@ -65,28 +80,28 @@ module aes_ctr (
     end
 
     // Datapath Registers
-    always @(posedge clk or posedge rst) begin
+    always_ff @(posedge clk or posedge rst) begin
         // All internal registers are forced to 0 if reset goes high
         if (rst) begin
             ctr_reg <= 128'h0;
             data_buffered <= 128'h0;
             last_buffered <= 1'b0;
+            bytes_buffered <= 5'b10000;
             data_out <= 128'h0;
             data_out_valid  <= 1'b0;
             aes_start <= 1'b0;
             aes_data_in <= 128'h0;
         end else begin
-            // Debug to watch the flag changes:
-            // $display("[FSM DEBUG] Time: %0t | State: %0d | aes_done: %b | data_out_valid: %b", 
-            //    $time, state, aes_done, data_out_valid);
             aes_start <= 1'b0;                              // Default to 0, only set to 1 in PROCESS state when data is valid
             case (state)
+
                 IDLE: begin
                     data_out_valid <= 1'b0;
                     if (start) begin
                         ctr_reg <= nonce_in;                // Load the initial counter
                     end
                 end
+
                 /*
                     It checks if both data_in_valid (from the sender) and data_in_ready (from the FSM) are true
                     Once that handshake succeeds on a clock edge, it buffers the incoming data block into data_buffered
@@ -96,17 +111,24 @@ module aes_ctr (
                     if (data_in_valid && data_in_ready) begin
                         data_buffered <= data_in;           // Save the incoming block
                         last_buffered <= last_block;        // Save the final flag
-                        aes_start <= 1'b1;
+
+                        // Only the final block can be partial, every other block uses all 16 bytes (for a full block last_bytes will be all zeros)
+                        if (last_block && (last_bytes != 5'b10000)) begin
+                            bytes_buffered <= last_bytes;
+                        end else begin
+                            bytes_buffered <= 5'd16;
+                        end
+
+                        aes_start <= 1'b1;                  
                         aes_data_in <= ctr_reg;             // Feed current counter to AES                  
                     end
                 end
 
-                // Inside your Datapath Registers block:
                 WAIT_AES: begin
                     if (aes_done) begin
                         data_out <= aes_data_out ^ data_buffered;   // CTR mode: XOR input data with the AES keystream
                         data_out_valid <= 1'b1;                     // Output that signals the data is ready
-                        ctr_reg <= ctr_reg + 1'b1;                  // Increment the counter ONCE for the next block
+                        ctr_reg <= ctr_reg + 1'b1;                  // 128-bit incrementer wraps at 2^128
                     end
                 end
 
@@ -120,10 +142,11 @@ module aes_ctr (
     end
 
     // Next State Logic
-    always @(*) begin
+    always_comb begin
         next_state = state;
 
         case (state)
+
             IDLE: begin             // Stays here until start pulses high
                 if (start) begin
                     next_state = PROCESS;
@@ -136,7 +159,7 @@ module aes_ctr (
                 end
             end
 
-            WAIT_AES: begin         // The 10 rounds of AES are running here
+            WAIT_AES: begin         // Waits for aes_done, about 12 cycles after aes_start
                 if (aes_done) begin
                     next_state = OUTPUT_DATA;
                 end
@@ -146,7 +169,7 @@ module aes_ctr (
                                     // It waits until the receiver is ready to accept the ciphertext.
                 if (data_out_ready) begin
                     if (last_buffered) begin
-                        next_state = IDLE;      // If this was the last block, it's done
+                        next_state = IDLE;      // Last block accepted by the receiver: return to IDLE
                     end else begin
                         next_state = PROCESS;   // If there are still blocks left, it continues 
                     end
