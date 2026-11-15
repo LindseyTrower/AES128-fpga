@@ -1,18 +1,18 @@
 module key_expansion(
-    input  wire [127:0] key_in,             // The current round key, which for the first iteration is the master key
-    input  wire [3:0] round,                // The current round, ranging from 1 to 10 which is used for R_con (a round constant)
-    output wire [127:0] key_out             // The output is the newly generated round key
+    input logic [127:0] key_in,             // The current round key, which for the first iteration is the master key
+    input logic [3:0] round,                // The current round, ranging from 1 to 10 which is used for R_con (a round constant)
+    output logic [127:0] key_out            // The output is the newly generated round key
 );
 
-    wire [31:0] w0 = key_in[127:96];        // For the key expansion NIST FIPS 197 tells you to divide your 128-bit input into 4   
-    wire [31:0] w1 = key_in[95:64];         // 32-bit words
-    wire [31:0] w2 = key_in[63:32];
-    wire [31:0] w3 = key_in[31:0];
+    logic [31:0] w0 = key_in[127:96];       // For the key expansion NIST FIPS 197 tells you to divide your 128-bit input into 4   
+    logic [31:0] w1 = key_in[95:64];        // 32-bit words
+    logic [31:0] w2 = key_in[63:32];
+    logic [31:0] w3 = key_in[31:0];
 
-    wire [31:0] temp;
-    wire [31:0] rcon_val;
-    wire [31:0] sub_word_out;
-    wire [31:0] w0_next, w1_next, w2_next, w3_next;
+    logic [31:0] temp;
+    logic [31:0] rcon_val;
+    logic [31:0] sub_word_out;
+    logic [31:0] w0_next, w1_next, w2_next, w3_next;
 
     assign temp = {w3[23:0], w3[31:24]};    // RotWord, you rotate, so the first byte gets placed last
 

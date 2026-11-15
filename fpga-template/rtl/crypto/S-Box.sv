@@ -1,9 +1,9 @@
 module aes_sbox(
-    input  wire [7:0] in,
-    output wire [7:0] out
+    input  logic [7:0] in,
+    output logic [7:0] out
 );
    
-    reg [7:0] sbox [0:255];
+    logic [7:0] sbox [0:255];
 
     initial begin
         sbox[8'h00] = 8'h63; sbox[8'h01] = 8'h7c; sbox[8'h02] = 8'h77; sbox[8'h03] = 8'h7b;
@@ -99,6 +99,5 @@ endmodule
       1) Finding the multiplicative inverse
       2) Applying a specific bitwise affine transformation matrix.
     - Instead of calculating all of these values every single clockcycle, a lookuptable is used
-      this saves valuable FPGA-resources
     - For this table I used table 4 of NIST FIPS 197, this was made with the use of a LLM, namely Gemini
 */

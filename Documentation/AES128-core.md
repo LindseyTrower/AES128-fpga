@@ -5,11 +5,11 @@ The code for the S-box module has the following layout:
 
 ```systemverilog
 module aes_sbox(
-    input wire [7:0] in,
-    output wire [7:0] out
+    input logic [7:0] in,
+    output logic [7:0] out
 );
    
-    reg [7:0] sbox [0:255];
+    logic [7:0] sbox [0:255];
 
     initial begin           
         sbox[8'h00] = 8'h63; sbox[8'h01] = 8'h7c; sbox[8'h02] = 8'h77; sbox[8'h03] = 8'h7b;
@@ -29,15 +29,16 @@ An alternative to writing all of these values out, is a text file from which the
 The code for the SubBytes module is the following:
 
 ```systemverilog
+// This is the first step of a round of AES,SubBytes
 module aes_subbytes(
-    input wire [127:0] in,
-    output wire [127:0] out
+    input logic [127:0] in,
+    output logic [127:0] out
 );    
     genvar i;                                               
     generate                                                
         for (i = 0; i < 16; i = i + 1) begin : sbox_gen     // You create 16 copies of your S-box
             aes_sbox u_sbox (                               // You slice the 128-bit input into 16 bytes and do S-Box for each of the bytes
-                .in(in[127 - i*8 : 120 - i*8]),                  
+                .in(in[127 - i*8 : 120 - i*8]),
                 .out(out[127 - i*8 : 120 - i*8])
             );
         end
@@ -59,8 +60,8 @@ The code for the ShiftRows module is the following:
     Row 0: no shift, Row 1: shift left by 1, Row 2: shift left by  2, Row 3: shift left by 3.
 */
 module aes_shiftrows(
-    input wire [127:0] in,
-    output wire [127:0] out
+    input logic [127:0] in,
+    output logic [127:0] out
 );
     assign out = {
         in[127:120], in[87:80], in[47:40], in[7:0],     // Column 0: bytes  0, 5, 10, 15
@@ -96,8 +97,8 @@ The code for the MixColumns module is the following:
 ```systemverilog
 // The third step is MixColumns
 module aes_mixcolumns(
-    input wire [127:0] in,
-    output wire [127:0] out
+    input logic [127:0] in,
+    output logic [127:0] out
 );
     /*  Helper function for Galois Field multiplication by 2 (xtime)
         In the Galois Field GF(2^8) modulo the polynomial x^8 + x^4 + x^3 + x + 1 multiplying by x is equivalent to multiplying by 2
@@ -125,7 +126,7 @@ module aes_mixcolumns(
         - Multiplying by 3 is equivalent to XOR'ing the byte with the xtime of the byte, cause 3 = 2 + 1 and addition in GF(2^8) is XOR
     */
     function [31:0] mix_column_word(input [31:0] col);
-        reg [7:0] b0, b1, b2, b3;
+        logic [7:0] b0, b1, b2, b3;
         begin
             b0 = col[31:24];
             b1 = col[23:16];
@@ -170,9 +171,9 @@ The code for the AddRoundkey module is the following:
 ```systemverilog
 // The final step in a round is AddRoundKey 
 module aes_addroundkey(
-    input wire [127:0] in,
-    input wire [127:0] round_key,
-    output wire [127:0] out
+    input logic [127:0] in,
+    input logic [127:0] round_key,
+    output logic [127:0] out
 );
     assign out = in ^ round_key;        // XORs the 128-bit state with a 128-bit round key.
 endmodule
@@ -185,20 +186,20 @@ The code for the KeyExpansion module is the following:
 
 ```systemverilog
 module key_expansion(
-    input  wire [127:0] key_in,             // The current round key, which for the first iteration is the master key
-    input  wire [3:0] round,                // The current round, ranging from 1 to 10 which is used for R_con (a round constant)
-    output wire [127:0] key_out             // The output is the newly generated round key
+    input logic [127:0] key_in,             // The current round key, which for the first iteration is the master key
+    input logic [3:0] round,                // The current round, ranging from 1 to 10 which is used for R_con (a round constant)
+    output logic [127:0] key_out            // The output is the newly generated round key
 );
 
-    wire [31:0] w0 = key_in[127:96];        // For the key expansion NIST FIPS 197 tells you to divide your 128-bit input into 4   
-    wire [31:0] w1 = key_in[95:64];         // 32-bit words
-    wire [31:0] w2 = key_in[63:32];
-    wire [31:0] w3 = key_in[31:0];
+    logic [31:0] w0 = key_in[127:96];       // For the key expansion NIST FIPS 197 tells you to divide your 128-bit input into 4   
+    logic [31:0] w1 = key_in[95:64];        // 32-bit words
+    logic [31:0] w2 = key_in[63:32];
+    logic [31:0] w3 = key_in[31:0];
 
-    wire [31:0] temp;
-    wire [31:0] rcon_val;
-    wire [31:0] sub_word_out;
-    wire [31:0] w0_next, w1_next, w2_next, w3_next;
+    logic [31:0] temp;
+    logic [31:0] rcon_val;
+    logic [31:0] sub_word_out;
+    logic [31:0] w0_next, w1_next, w2_next, w3_next;
 
     assign temp = {w3[23:0], w3[31:24]};    // RotWord, you rotate, so the first byte gets placed last
 
@@ -246,16 +247,16 @@ The code for 1 round of AES is the following:
 ```systemverilog
 // This is the top level module for a round of AES
 module aes_round(
-    input wire [127:0] state_in,        // This is the current datablock
-    input wire [127:0] round_key,       // This is the key, which is updated each round via the KEYEXPANSION
-    input wire is_last_round,           // High on round 10, because MixColumns needs to be skipped in the last round
-    output wire [127:0] state_out       // This is the trasnformed datablock which gets outputted 
+    input logic [127:0] state_in,        // This is the current datablock
+    input logic [127:0] round_key,       // This is the key, which is updated each round via the KEYEXPANSION
+    input logic is_last_round,           // High on round 10, because MixColumns needs to be skipped in the last round
+    output logic [127:0] state_out       // This is the trasnformed datablock which gets outputted 
 );
     
-    wire [127:0] sub_bytes_out;         // These wires are used as temporarty outputs after each of the steps
-    wire [127:0] shift_rows_out;
-    wire [127:0] mix_cols_out;
-    wire [127:0] mix_cols_mux_out;
+    logic [127:0] sub_bytes_out;         // These are used as temporarty outputs after each of the steps
+    logic [127:0] shift_rows_out;
+    logic [127:0] mix_cols_out;
+    logic [127:0] mix_cols_mux_out;
 
     // Step 1: SubBytes
     aes_subbytes u_subbytes(
@@ -275,7 +276,7 @@ module aes_round(
         .out(mix_cols_out)
     );
 
-    // A conditional is used to check if we are at the last round, because this step is skipped in the last round
+    // A conditional is used to check if we are at the last round, because in the last round MicColumns is skipped
     assign mix_cols_mux_out = is_last_round ? shift_rows_out : mix_cols_out;
 
     // Step 4: AddRoundKey
@@ -296,35 +297,35 @@ The code for the AES core is the following:
 ```systemverilog
 /* 
 Topmodule aes128_core:
-    input wire clk:
+    input logic clk:
         - This is the system clock signal
         - This drives the sequential logic and state transitions of the core on
-          every rising edge of the clock (posedge)
-    input wire rst:
+          every rising edge (of the clock (posedge))
+    input logic rst:
         - This is an active high reset (asynchronous)
         - This is used to return the core back to its initial/idle state
-    input wire start:
+    input logic start:
         - Pulse high to begin encryption so a new 10-round of AES commences
-    input wire [127:0] key:
-        - This is the 128 bit master key which gets expanded into round key by the 
+    input logic [127:0] key:
+        - This is the 128 bit master key which gets expanded into roundkeys by the 
           key expansion module
-    input wire [127:0] data_in:
+    input logic [127:0] data_in:
         - This is just your input data
-    output wire [127:0] data_out:
+    output logic [127:0] data_out:
         - This is your data after the encryption sequence has finished
-    output wire done:
+    output logic done:
         - This goes high when the encryption is complete, the data is ready on
           data_out      
 */
 
 module aes128_core (
-    input wire clk,
-    input wire rst,
-    input wire start,
-    input wire [127:0] key,
-    input wire [127:0] data_in,
-    output wire [127:0] data_out,
-    output wire done
+    input logic clk,
+    input logic rst,
+    input logic start,
+    input logic [127:0] key,
+    input logic [127:0] data_in,
+    output logic [127:0] data_out,
+    output logic done
 );
 
     // FSM States
@@ -333,18 +334,18 @@ module aes128_core (
     localparam DONE = 2'b11;
 
     // Current state and next state of the FSM    
-    reg [1:0] state, next_state;
+    logic [1:0] state, next_state;
 
-    // Internal registers and control wires
-    reg [3:0] round_cnt;
-    reg [127:0] aes_block; // Stores the 128-bit data block being encrypted
-    reg [127:0] current_key;
-    reg [127:0] ciphertext_reg;
-    reg done_reg;
+    // Internal registers and controls
+    logic [3:0] round_cnt;
+    logic [127:0] aes_block; // Stores the 128-bit data block being encrypted
+    logic [127:0] current_key;
+    logic [127:0] ciphertext_reg;
+    logic done_reg;
 
-    wire [127:0] round_key;
-    wire [127:0] round_output;
-    wire is_last;
+    logic [127:0] round_key;
+    logic [127:0] round_output;
+    logic is_last;
 
     // Instantiate Key Expansion Module
     key_expansion u_key_exp(
@@ -356,7 +357,7 @@ module aes128_core (
     // Instantiate Single Round Datapath Module
     aes_round u_aes_round(
         .state_in(aes_block),
-        .rou(round_key),
+        .round_key(round_key),
         .is_last_round(is_last),
         .state_out(round_output)
     );
@@ -367,7 +368,7 @@ module aes128_core (
     assign done = done_reg;
 
     // FSM Sequential Logic (Registers & Counters)
-    always @(posedge clk or posedge rst) begin
+    always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
             state <= IDLE;
             round_cnt <= 4'd1;
@@ -383,7 +384,7 @@ module aes128_core (
                     done_reg <= 1'b0;
                     if (start) begin
                         // Initial Round 0: AddRoundKey of the plaintext with master key
-                        // This avoids needing to make multiple multiplexers in AES round to bypass everything except AddRoundKe
+                        // This avoids needing to make multiple multiplexers in AES round to bypass everything except AddRoundKey
                         aes_block <= data_in ^ key;
                         current_key <= key;
                         round_cnt <= 4'd1;
@@ -408,7 +409,7 @@ module aes128_core (
     end
 
     // FSM Combinational Next-State Logic
-    always @(*) begin
+    always_comb begin
         next_state = state;
         case (state)
             IDLE: begin
@@ -418,7 +419,7 @@ module aes128_core (
             end
 
             ROUND: begin
-                // Transition to DONE exactly when round 10 completes
+                // Transition to DONE during the cycle in which round 10 is computed
                 if (round_cnt == 4'd10) begin
                     next_state = DONE;
                 end
@@ -433,6 +434,11 @@ module aes128_core (
     end
 
 endmodule
+
+// Done goes high 12 cycles after start goes high:
+// 1. 1 cycle is used to load the data and key
+// 2. 10 rounds of AES are performed
+// 3. The last cycle is used to output the ciphertext.
 ```
 The aes128_core module is the top level of the AES-128 encryption. This core uses an iterative architecture, this means that a single instance of aes_round and key_expansion are reused for all ten rounds. So per clock cycle only 1 round is computed. An FSM with three states is used to control the process.
 The first state of the FSM is IDLE. Here the core waits for the start pulse. When this arrives, the plaintext is XORed with the master key which is then stored and the round counter is set to 1.
