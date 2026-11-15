@@ -66,11 +66,12 @@ module tb_aes_ctr();
         end
     end
     
-    task send_block(input [127:0] blk_data, input is_last);
+    task send_block(input [127:0] blk_data, input is_last, input [4:0] bytes);
         begin
             data_in = blk_data;
             data_in_valid = 1'b1;
             last_block = is_last;
+            last_bytes = bytes;
 
             // Wait until the clock edge where data_in_ready is asserted
             @(posedge clk);
@@ -83,6 +84,7 @@ module tb_aes_ctr();
             @(posedge clk);
             data_in_valid = 1'b0;
             last_block = 1'b0;
+            last_bytes = 5'b10000;
             data_in = 128'h0;
         end
     endtask
@@ -91,7 +93,7 @@ module tb_aes_ctr();
         // 1. Initialize NIST SP 800-38A F.5.1 Expected Ciphertext Array
         expected_ciphertext[0] = 128'h874d6191b620e3261bef6864990db6ce;
         expected_ciphertext[1] = 128'h9806f66b7970fdff8617187bb9fffdff;
-        expected_ciphertext[2] = 128'h5ae4df3edbd5d35e5b4f09020db03eab;
+        expected_ciphertext[2] = 128'h5ae4df3edbd5d35e5b4f09020d000000;     // The last 3 bytes are set to 000000 cause only 13 bytes were valid
 
         // 2. Initialize Signals
         clk = 0;
@@ -119,9 +121,9 @@ module tb_aes_ctr();
         
 
         // 5. Send Multi-block Stream using clean handshake task
-        send_block(128'h6bc1bee22e409f96e93d7e117393172a, 1'b0); // Block 1
-        send_block(128'hae2d8a571e03ac9c9eb76fac45af8e51, 1'b0); // Block 2
-        send_block(128'h30c81c46a35ce411e5fbc1191a0a52ef, 1'b1); // Block 3 (Last Block)
+        send_block(128'h6bc1bee22e409f96e93d7e117393172a, 1'b0, 5'b10000); // Block 1
+        send_block(128'hae2d8a571e03ac9c9eb76fac45af8e51, 1'b0, 5'b10000); // Block 2
+        send_block(128'h30c81c46a35ce411e5fbc1191a0a52ef, 1'b1, 5'b01101); // Block 3 (Last Block and incomplete (only 13 valid bytes))
 
         // 6. Wait for the pipeline to finish processing and return to IDLE
         wait(!busy);
