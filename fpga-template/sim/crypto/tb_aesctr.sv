@@ -37,7 +37,7 @@ module tb_aes_ctr();
         .data_in(data_in),
         .data_in_valid(data_in_valid),
         .last_block(last_block),
-        .last_bytes(last_bytes)
+        .last_bytes(last_bytes),
         .data_in_ready(data_in_ready),
         .data_out(data_out),
         .data_out_valid(data_out_valid),
