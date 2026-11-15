@@ -46,7 +46,7 @@ endmodule
 // be adjusted accordingly
 module MACverification(
     input logic [127:0] T_gen,  // Generated tag
-    input logic [127:0] T_rec,  // Recieved tag
+    input logic [127:0] T_rec,  // Received tag
     output logic valid          // Flag indicating if T_gen and T_rec match 
 );
     assign valid = (T_gen == T_rec);
@@ -59,24 +59,26 @@ module MACGeneration #(parameter int MLen_W = 32)(
     input logic [127:0] key,            // 128-bit master key
     input logic [MLen_W -1:0] MLen,     // The length of the message
     input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation of the MSB's is needed)
+                                        // (Currently unused, may be needed in the future)
     
-    input  logic blk_valid,
-    output logic blk_ready,
-    input  logic [127:0] blk_data,
+    input logic blk_valid,              // Flag that says than blk_data holds a valid block
+    output logic blk_ready,             // Flag that says it a block can be accepted this cycle (PROCESS)
+    input logic [127:0] blk_data,       // Message block, sampled when blk_valid && blk_ready
 
-    output logic T_valid,
-    input  logic T_ready,
-    output logic [127:0] T
+    output logic T_valid,               // High while T holds the valid tag but it hasn't been accepted yet
+    input logic T_ready,                // Flag that says T can be accpeted this cycle
+    output logic [127:0] T              // The tag
 );
     // FSM States
-    localparam IDLE = 3'b000,
-    localparam GEN_L = 3'b001,          // Encrypt 0^128 to generate L
-    localparam PROCESS = 3'b010,        // Process intermediate blocks 1 to n-1
-    localparam FINAL_BLOCK = 3'b011,    // Process final block (n) with padding & K1/K2
-    localparam DONE = 3'b100            // Hold tag output until handshake
+    localparam IDLE = 3'b000;
+    localparam GEN_L = 3'b001;          // Encrypt 0^128 to generate L
+    localparam PROCESS = 3'b010;        // Process intermediate blocks 1 to n-1
+    localparam WAIT_AES = 3'b011;       // Wait for the AES call of blocks 1 till n-1
+    localparam FINAL_BLOCK = 3'b100;    // Wait for the AES call of the final block n, its output is the tag
+    localparam DONE = 3'b101;           // Hold tag output until handshake
 
     // Current state and next state of the FSM    
-    reg [1:0] state, next_state;
+    logic [2:0] state, next_state;
 
     // Signals for the aes128 core
     logic aes_start, aes_done;
@@ -103,6 +105,8 @@ module MACGeneration #(parameter int MLen_W = 32)(
         end
     end
 
+    assign is_last_block = (block_counter == total_blocks - 1);
+
     // 1. Instantiate the aes128 core
     aes128_core u_aes_core(
         .clk(clk),
@@ -116,12 +120,12 @@ module MACGeneration #(parameter int MLen_W = 32)(
 
     // 2. Instatiate SubKey
     SubKey u_subkey(
-        .L(),
+        .L(L),
         .K1(K1),
         .K2(K2)
     );
 
-    // 3. Insantiate MACBlockPrep
+    // 3. Instantiate MACBlockPrep
     MACBlockPrep u_blockprep(
         .M(blk_data),
         .K1(K1),
@@ -139,14 +143,19 @@ module MACGeneration #(parameter int MLen_W = 32)(
             block_counter <= '0;
             L <= '0;
             T <= '0;
+            aes_start <= 1'b0;
+            aes_in <= '0;
         end else begin
             state <= next_state;
+            aes_start <= 1'b0;
 
             case (state)
                 IDLE: begin
                     block_counter <= 0;
                     if (start) begin
                         X_reg <= '0;        // C_0 = 0^128
+                        aes_in <= '0;
+                        aes_start <= 1'b1;
                     end
                 end
 
@@ -157,17 +166,22 @@ module MACGeneration #(parameter int MLen_W = 32)(
                 end
 
                 PROCESS: begin
+                    if (blk_valid && blk_ready) begin
+                        aes_in <= X_reg ^ M_out;
+                        aes_start <= 1'b1;
+                        block_counter <= block_counter + 1;
+                    end
+                end
+
+                WAIT_AES: begin
                     if (aes_done) begin
                         X_reg <= aes_out;   // Update running CBC value X = AES(K, X XOR M_i)
-                    end
-                    if (blk_valid && blk_ready) begin
-                        block_counter <= block_counter + 1;
                     end
                 end
 
                 FINAL_BLOCK: begin
                     if (aes_done) begin
-                        T <= aes_out;       // This is where you can apply truncation if Tlen is 64 for example you would do {aes_out[127:64], 63'b0}
+                        T <= aes_out;       // This is where you can apply truncation if Tlen is 64 for example you would do {aes_out[127:64], 64'b0}
                     end
                 end
                 
@@ -177,13 +191,10 @@ module MACGeneration #(parameter int MLen_W = 32)(
     end
 
 // FSM Combinational Next-State Logic
-    always @(*) begin
+    always_comb begin
         next_state = state;
-        aes_start = 1'b0;
-        aes_in = '0;
         blk_ready = 1'b0;
         T_valid  = 1'b0;
-        is_last_block = 1'b0;
 
         case (state)
             IDLE: begin
@@ -193,40 +204,30 @@ module MACGeneration #(parameter int MLen_W = 32)(
             end
 
             GEN_L: begin
-                // Encrypt 128'h0 to generate L for subkeys
-                aes_in = 128'h0;
-                aes_start = 1'b1; // Trigger AES for zero block
                 if (aes_done) begin
                     next_state = PROCESS;
                 end
             end
 
             PROCESS: begin
-                // Check if currently the last block is being handled
-                if (block_counter == total_blocks - 1) begin
-                    is_last_block = 1'b1;
-                end else begin
-                    is_last_block = 1'b0;
-                end
-
                 blk_ready = 1'b1; // Ready to accept message blocks
 
                 if (blk_valid) begin
-                    aes_start = 1'b1;
-                    if (!is_last_block) begin
-                        // Intermediate block: Y = X_reg XOR M_i
-                        aes_in = X_reg ^ blk_data;
+                    if (is_last_block) begin
+                        next_state = FINAL_BLOCK
                     end else begin
-                        // Final block: Y = M_out XOR X_reg
-                        aes_in = X_reg ^ M_out;
-                        next_state = FINAL_BLOCK;
+                        next_state = WAIT_AES;
                     end
                 end
             end
 
+            WAIT_AES: begin
+                if (aes_done) begin
+                    next_state <= PROCESS;
+                end
+            end
+
             FINAL_BLOCK: begin
-                // Wait for the final AES encryption to finish
-                aes_start = 1'b0;
                 if (aes_done) begin
                     next_state = DONE;
                 end
