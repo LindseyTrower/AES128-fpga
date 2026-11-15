@@ -2,9 +2,9 @@
 
 module tb_key_expansion();
 
-    reg [127:0] key_in;
-    reg [3:0] round;
-    wire [127:0] key_out;
+    logic [127:0] key_in;
+    logic [3:0] round;
+    logic [127:0] key_out;
 
     // Instantiate the Unit Under Test (UUT)
     key_expansion uut(

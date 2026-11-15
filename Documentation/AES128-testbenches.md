@@ -8,9 +8,9 @@ The code for the testbench for the key expansion module is the following:
 
 module tb_key_expansion();
 
-    reg [127:0] key_in;
-    reg [3:0] round;
-    wire [127:0] key_out;
+    logic [127:0] key_in;
+    logic [3:0] round;
+    logic [127:0] key_out;
 
     // Instantiate the Unit Under Test (UUT)
     key_expansion uut(
@@ -52,13 +52,13 @@ The code for the testbench of the AES128-core is the following:
 
 module tb_aes128_core();
 
-    reg clk;
-    reg rst;
-    reg start;
-    reg [127:0] key;
-    reg [127:0] data_in;
-    wire [127:0] data_out;
-    wire done;
+    logic clk;
+    logic rst;
+    logic start;
+    logic [127:0] key;
+    logic [127:0] data_in;
+    logic [127:0] data_out;
+    logic done;
 
     // Instantiate the Unit Under Test (UUT)
     aes128_core uut(
@@ -134,13 +134,13 @@ The code for the second testbench for the AES core is the following:
 
 module tb_aes128_core2();
 
-    reg clk;
-    reg rst;
-    reg start;
-    reg [127:0] key;
-    reg [127:0] data_in;
-    wire [127:0] data_out;
-    wire done;
+    logic clk;
+    logic rst;
+    logic start;
+    logic [127:0] key;
+    logic [127:0] data_in;
+    logic [127:0] data_out;
+    logic done;
 
     // Instantiate the Unit Under Test (UUT)
     aes128_core uut(

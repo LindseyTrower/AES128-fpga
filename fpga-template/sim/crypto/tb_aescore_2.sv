@@ -2,13 +2,13 @@
 
 module tb_aes128_core2();
 
-    reg clk;
-    reg rst;
-    reg start;
-    reg [127:0] key;
-    reg [127:0] data_in;
-    wire [127:0] data_out;
-    wire done;
+    logic clk;
+    logic rst;
+    logic start;
+    logic [127:0] key;
+    logic [127:0] data_in;
+    logic [127:0] data_out;
+    logic done;
 
     // Instantiate the Unit Under Test (UUT)
     aes128_core uut(
