@@ -31,7 +31,7 @@ module tb_aes128_core();
     always #5 clk = ~clk;
 
     // TASK: Apply inputs, start encryption and check output
- task run_test(
+    task run_test(
         input [127:0] test_key,
         input [127:0] plaintext,
         input [127:0] expected_ciphertext
@@ -198,8 +198,8 @@ module tb_aes128_core();
         $display("AES-128 VERIFICATION SUMMARY");
         $display("==============================================");
         $display("Total Tests : %0d", total_tests);
-        $display("Passed      : %0d", pass_count);
-        $display("Failed      : %0d", fail_count);
+        $display("Passed : %0d", pass_count);
+        $display("Failed : %0d", fail_count);
         $display("==============================================");
 
         if (fail_count == 0)
