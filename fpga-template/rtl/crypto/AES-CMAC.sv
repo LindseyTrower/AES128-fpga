@@ -1,5 +1,5 @@
 module SubKey(
-    input logic [127:0] L,      // Data_in from the aes_core (NIST SP 800-38B recommends to name this L)
+    input logic [127:0] L,      // CIPH_K(0^128), encryption of an all-zero block (NIST SP 800-38B)
     output logic [127:0] K1,    // Subkey 1
     output logic [127:0] K2     // Subkey 2
 );
@@ -42,7 +42,7 @@ module MACBlockPrep(
     end
 endmodule
 
-// Tlen is 128 here so there is no need to truncate, if in the future 64 is chosen ipv 128 Tlen should be added as an input and the code should
+// Tlen is 128 here so there is no need to truncate, if in the future 64 is chosen ipv 128, Tlen should be added as an input and the code should
 // be adjusted accordingly
 module MACverification(
     input logic [127:0] T_gen,  // Generated tag
@@ -54,7 +54,7 @@ endmodule
 
 module MACGeneration #(parameter int MLen_W = 32)(
     input logic clk,
-    input logic rst,                    // Active-high reset
+    input logic rst,                    // Active-high reset (asynchronous)
     input logic start,                  // Pulse to initialize a new stream
     input logic [127:0] key,            // 128-bit master key
     input logic [MLen_W -1:0] MLen,     // The length of the message
@@ -72,10 +72,9 @@ module MACGeneration #(parameter int MLen_W = 32)(
     // FSM States
     localparam IDLE = 3'b000;
     localparam GEN_L = 3'b001;          // Encrypt 0^128 to generate L
-    localparam PROCESS = 3'b010;        // Process intermediate blocks 1 to n-1
-    localparam WAIT_AES = 3'b011;       // Wait for the AES call of blocks 1 till n-1
-    localparam FINAL_BLOCK = 3'b100;    // Wait for the AES call of the final block n, its output is the tag
-    localparam DONE = 3'b101;           // Hold tag output until handshake
+    localparam PROCESS = 3'b010;        // Wait for input block
+    localparam WAIT_AES = 3'b011;       // Wait for the AES call
+    localparam DONE = 3'b100;           // Hold tag output until handshake
 
     // Current state and next state of the FSM    
     logic [2:0] state, next_state;
@@ -175,16 +174,15 @@ module MACGeneration #(parameter int MLen_W = 32)(
 
                 WAIT_AES: begin
                     if (aes_done) begin
-                        X_reg <= aes_out;   // Update running CBC value X = AES(K, X XOR M_i)
+                        if (block_counter == total_blocks) begin
+                            T <= aes_out;       // All blocks processed so capture Tag
+                                                // This is where you can apply truncation if Tlen is 64 for example you would do {aes_out[127:64], 64'b0}
+                        end else begin
+                            X_reg <= aes_out;   // Update running CBC value X = AES(K, X XOR M_i)
+                        end
                     end
                 end
 
-                FINAL_BLOCK: begin
-                    if (aes_done) begin
-                        T <= aes_out;       // This is where you can apply truncation if Tlen is 64 for example you would do {aes_out[127:64], 64'b0}
-                    end
-                end
-                
                 default: ;
             endcase
         end
@@ -212,24 +210,18 @@ module MACGeneration #(parameter int MLen_W = 32)(
             PROCESS: begin
                 blk_ready = 1'b1; // Ready to accept message blocks
 
-                if (blk_valid) begin
-                    if (is_last_block) begin
-                        next_state = FINAL_BLOCK;
-                    end else begin
-                        next_state = WAIT_AES;
-                    end
+                if (blk_valid && blk_ready) begin
+                    next_state = WAIT_AES;
                 end
             end
 
             WAIT_AES: begin
                 if (aes_done) begin
+                    if (block_counter == total_blocks) begin
+                        next_state = DONE;
+                    end else begin
                     next_state = PROCESS;
-                end
-            end
-
-            FINAL_BLOCK: begin
-                if (aes_done) begin
-                    next_state = DONE;
+                    end
                 end
             end
 
