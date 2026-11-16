@@ -4,10 +4,12 @@ module key_expansion(
     output logic [127:0] key_out            // The output is the newly generated round key
 );
 
-    logic [31:0] w0 = key_in[127:96];       // For the key expansion NIST FIPS 197 tells you to divide your 128-bit input into 4   
-    logic [31:0] w1 = key_in[95:64];        // 32-bit words
-    logic [31:0] w2 = key_in[63:32];
-    logic [31:0] w3 = key_in[31:0];
+    logic [31:0] w0, w1, w2, w3;
+    
+    assign w0 = key_in[127:96];             // For the key expansion NIST FIPS 197 tells you to divide your 128-bit input into 4   
+    assign w1 = key_in[95:64];              // 32-bit words
+    assign w2 = key_in[63:32];
+    assign w3 = key_in[31:0];
 
     logic [31:0] temp;
     logic [31:0] rcon_val;
