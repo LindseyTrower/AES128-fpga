@@ -126,9 +126,9 @@ module aes_ctr (
 
                 WAIT_AES: begin
                     if (aes_done) begin
-                        data_out <= aes_data_out ^ data_buffered;   // CTR mode: XOR input data with the AES keystream
-                        data_out_valid <= 1'b1;                     // Output that signals the data is ready
-                        ctr_reg <= ctr_reg + 1'b1;                  // 128-bit incrementer wraps at 2^128
+                        data_out <= (aes_data_out ^ data_buffered) & mask;  // CTR mode: XOR input data with the AES keystream
+                        data_out_valid <= 1'b1;                             // Output that signals the data is ready
+                        ctr_reg <= ctr_reg + 1'b1;                          // 128-bit incrementer wraps at 2^128
                     end
                 end
 
