@@ -50,43 +50,40 @@ module tb_aes_ctr();
 
     // Monitor output stream
     always @(posedge clk) begin
-        if (data_out_valid && data_out_ready) begin
-            $display("[MONITOR] Block %0d:", index + 1);
-            $display("Received: %h", data_out);
-            $display("Expected: %h", expected_ciphertext[index]);
-            
-            if (data_out === expected_ciphertext[index]) begin
-                $display("Status: PASS\n");
-            end else begin
-                $display("Status: FAIL\n");
-                errors += 1;
-            end
-            
-            index += 1;
+    if (data_out_valid && data_out_ready) begin
+        $display("Block %0d: %h", index + 1, data_out);
+
+        if (data_out === expected_ciphertext[index]) begin
+            $display("PASS\n");
+        end else begin
+            $display("FAIL - Expected: %h\n", expected_ciphertext[index]);
+            errors++;
         end
+
+        index++;
+    end
     end
     
-    task send_block(input [127:0] blk_data, input is_last, input [4:0] bytes);
-        begin
-            data_in = blk_data;
-            data_in_valid = 1'b1;
-            last_block = is_last;
-            last_bytes = bytes;
+    task send_block(
+    input logic [127:0] block_data,
+    input logic is_last,
+    input logic [4:0] bytes
+    );
+    begin
+        @(negedge clk);
+        data_in = block_data;
+        data_in_valid = 1'b1;
+        last_block = is_last;
+        last_bytes = bytes;
 
-            // Wait until the clock edge where data_in_ready is asserted
-            @(posedge clk);
-            while (!data_in_ready) begin
-                @(posedge clk);
-            end
+        do @(posedge clk);
+        while (!data_in_ready);
 
-            // Keep inputs stable for one full cycle past the handshake edge 
-            // before clearing them, preventing race conditions with the DUT sampling            
-            @(posedge clk);
-            data_in_valid = 1'b0;
-            last_block = 1'b0;
-            last_bytes = 5'b10000;
-            data_in = 128'h0;
-        end
+        @(negedge clk);
+        data_in_valid = 1'b0;
+        last_block = 1'b0;
+        data_in = '0;
+    end
     endtask
     
     initial begin
@@ -129,14 +126,11 @@ module tb_aes_ctr();
         wait(!busy);
         #50;
 
-        // 7. Output Final Summary Report
-        $display("===================================================");
         if (index == 3 && errors == 0) begin
-            $display("PASS (All %0d blocks verified successfully)", index);
+            $display("PASS: All %0d blocks verified.", index);
         end else begin
-            $display("FAIL (%0d errors found across %0d blocks)", errors, index);
+            $display("FAIL: %0d errors across %0d blocks.", errors, index);
         end
-        $display("===================================================\n");
         $finish;
     end
 
