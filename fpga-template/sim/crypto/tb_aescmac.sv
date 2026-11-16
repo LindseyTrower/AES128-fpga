@@ -80,9 +80,9 @@ module tb_MACGeneration;
             T_ready = 1'b0;
 
             // Apply Start Pulse
-            @(posedge clk);
+            @(negedge clk);
             start = 1'b1; 
-            @(posedge clk);
+            @(negedge clk);
             start = 1'b0;
 
             // Calculate total blocks needed (safe for non-zero lengths)

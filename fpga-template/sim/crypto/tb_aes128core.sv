@@ -1,7 +1,7 @@
 
 `timescale 1ns / 1ps
 
-module tb_aes128_core2();
+module tb_aes128_core();
 
     // Signals for the DUT
     logic clk;

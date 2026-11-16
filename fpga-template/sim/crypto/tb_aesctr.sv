@@ -111,9 +111,9 @@ module tb_aes_ctr();
         $display("Starting multi-block AES-CTR stream test");
     
         // 4. Initialize Stream Session
-        @(posedge clk);
+        @(negedge clk);
         start = 1;                    // Pulse start to load nonce
-        @(posedge clk);
+        @(negedge clk);
         start = 0;                    // Drop start pulse
         
 
