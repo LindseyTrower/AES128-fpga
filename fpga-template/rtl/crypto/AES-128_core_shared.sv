@@ -1,29 +1,6 @@
-/* 
-Topmodule aes128_core:
-    input logic clk:
-        - This is the system clock signal
-        - This drives the sequential logic and state transitions of the core on
-          every rising edge (of the clock (posedge))
-    input logic rst:
-        - This is an active high reset (asynchronous)
-        - This is used to return the core back to its initial/idle state
-    input logic start:
-        - Pulse high to begin encryption so a new 10-round of AES commences
-    input logic [127:0] key:
-        - This is the 128 bit master key which gets expanded into roundkeys by the 
-          key expansion module
-    input logic [127:0] data_in:
-        - This is just your input data
-    output logic [127:0] data_out:
-        - This is your data after the encryption sequence has finished
-    output logic done:
-        - This goes high when the encryption is complete, the data is ready on
-          data_out      
-*/
-
 module aes128_core (
     input logic clk,
-    input logic rst,
+    input logic rst,                // Active high reset (asynchronous)
     input logic start,
     input logic [127:0] key,
     input logic [127:0] data_in,
@@ -41,7 +18,7 @@ module aes128_core (
 
     // Internal registers and controls
     logic [3:0] round_cnt;
-    logic [127:0] aes_block; // Stores the 128-bit data block being encrypted
+    logic [127:0] aes_block;
     logic [127:0] current_key;
     logic [127:0] ciphertext_reg;
     logic done_reg;
@@ -87,7 +64,6 @@ module aes128_core (
                     done_reg <= 1'b0;
                     if (start) begin
                         // Initial Round 0: AddRoundKey of the plaintext with master key
-                        // This avoids needing to make multiple multiplexers in AES round to bypass everything except AddRoundKey
                         aes_block <= data_in ^ key;
                         current_key <= key;
                         round_cnt <= 4'd1;

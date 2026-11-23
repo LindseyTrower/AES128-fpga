@@ -55,26 +55,26 @@ endmodule
 module MACGeneration #(parameter int MLen_W = 32)(
     input logic clk,
     input logic rst,                    // Active-high reset (asynchronous)
-    input logic start,                  // Pulse to initialize a new stream
-    input logic [127:0] key,            // 128-bit master key
-    input logic [MLen_W -1:0] MLen,     // The length of the message
+    input logic start,
+    input logic [127:0] key,
+    input logic [MLen_W -1:0] MLen,     
     input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation of the MSB's is needed)
                                         // (Currently unused, may be needed in the future)
     
-    input logic blk_valid,              // Flag that says than blk_data holds a valid block
-    output logic blk_ready,             // Flag that says it a block can be accepted this cycle (PROCESS)
-    input logic [127:0] blk_data,       // Message block, sampled when blk_valid && blk_ready
+    input logic blk_valid,
+    output logic blk_ready,
+    input logic [127:0] blk_data,
 
-    output logic T_valid,               // High while T holds the valid tag but it hasn't been accepted yet
-    input logic T_ready,                // Flag that says T can be accpeted this cycle
-    output logic [127:0] T              // The tag
+    output logic T_valid,
+    input logic T_ready,
+    output logic [127:0] T
 );
     // FSM States
     localparam IDLE = 3'b000;
-    localparam GEN_L = 3'b001;          // Encrypt 0^128 to generate L
-    localparam PROCESS = 3'b010;        // Wait for input block
-    localparam WAIT_AES = 3'b011;       // Wait for the AES call
-    localparam DONE = 3'b100;           // Hold tag output until handshake
+    localparam GEN_L = 3'b001;
+    localparam PROCESS = 3'b010;
+    localparam WAIT_AES = 3'b011;
+    localparam DONE = 3'b100;
 
     // Current state and next state of the FSM    
     logic [2:0] state, next_state;
@@ -86,7 +86,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
     // Signals for Subkey & BlockPrep
     logic [127:0] L, K1, K2;
     logic [127:0] M_out;
-    logic [127:0] X_reg;    // Running chaining value (C_{i-1})
+    logic [127:0] X_reg;
     
     // Block counting logic
     logic [MLen_W:0] total_blocks, block_counter;
