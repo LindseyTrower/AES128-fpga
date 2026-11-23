@@ -1,5 +1,8 @@
-# 185 MHz clock constraint
-create_clock -period 5.400 [get_ports clk]
+# clock constraint
+create_clock -period 10.00 [get_ports clk]
 
-# WNS of 0.103 ns and WHS of 0.204 ns so the maximal clock is somewhere in th erange of
-# 185 to 190 MHz which is well above the 48 MHz of the board (only the core has been tested so far)
+# 1. Original core
+# Best period was tested as 5.4 ns, under 20.833 ns (48 MHz)
+
+# 2. Unrolled core
+# Best period was tested as 50 ns, above 20.833 ns, therefore this design is not viable

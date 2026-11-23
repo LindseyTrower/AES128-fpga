@@ -17,15 +17,15 @@ Utilization report:
 # 2. Fully unrolled architecture:
 
 Timing:
-- The maximal clock frequency achieved without any failing endpoints was _ MHz or a period of _ ns
-- The WNS or worst negative slack was _ ns, which would put the actual minimal period at around _ ns
-- The WHS or worst hold slack wass _ ns
+- The maximal clock frequency achieved without any failing endpoints was 20 MHz or a period of 50 ns
+- The WNS or worst negative slack was 0.852 ns
+- The WHS or worst hold slack wass 0.260 ns
 
 Power:
-- The total on-chip power was _W
+- The total on-chip power was 0.609W
 
 Utilization report:
-- The total number of slice LUT's as logic are _
-- The total number of slice registers as FFs are _
-- The total number of F7 MUXes are _
-- The total number of F8 MUXes are _
+- The total number of slice LUT's as logic are 9448
+- The total number of slice registers as FFs are 386
+- The total number of F7 MUXes are 3032
+- The total number of F8 MUXes are 1034
