@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-based), 1: aes128_core_unrolled (fully unrolled)
+module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-based), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
 
     // Signals for the DUT
     logic clk;
@@ -19,6 +19,16 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
     generate
         if (CORE == 1) begin : dut
             aes128_core_unrolled uut(
+                .clk(clk),
+                .rst(rst),
+                .start(start),
+                .key(key),
+                .data_in(data_in),
+                .data_out(data_out),
+                .done(done)
+            );
+        end else if (CORE == 2) begin : dut
+            aes128_core_32bit uut(
                 .clk(clk),
                 .rst(rst),
                 .start(start),
@@ -106,7 +116,8 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
 
         $display("==============================================");
         $display("Starting Multi-Vector AES-128 Core Verification");
-        $display("Core under test: %s", (CORE == 1) ? "aes128_core_unrolled" : "aes128_core");
+        $display("Core under test: %s", (CORE == 1) ? "aes128_core_unrolled" :
+                                        (CORE == 2) ? "aes128_core_32bit" : "aes128_core");
         $display("==============================================");
 
 
