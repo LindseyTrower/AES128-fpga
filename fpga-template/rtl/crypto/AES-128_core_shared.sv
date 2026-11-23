@@ -47,18 +47,24 @@ module aes128_core (
     assign data_out = ciphertext_reg;
     assign done = done_reg;
 
-    // FSM Sequential Logic (Registers & Counters)
+    // FSM State Register
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
             state <= IDLE;
+        end else begin
+            state <= next_state;
+        end
+    end
+
+    // Datapath
+    always_ff @(posedge clk or posedge rst) begin
+        if (rst) begin
             round_cnt <= 4'd1;
             aes_block <= 128'h0;
             current_key <= 128'h0;
             ciphertext_reg <= 128'h0;
             done_reg <= 1'b0;
         end else begin
-            state <= next_state;
-
             case (state)
                 IDLE: begin
                     done_reg <= 1'b0;

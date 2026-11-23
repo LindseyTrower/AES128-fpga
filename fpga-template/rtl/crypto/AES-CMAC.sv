@@ -134,10 +134,18 @@ module MACGeneration #(parameter int MLen_W = 32)(
         .M_out(M_out)
     );
     
-    // FSM Sequential Logic (Registers & Counters)
+    // FSM State Register
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
             state <= IDLE;
+        end else begin
+            state <= next_state;
+        end
+    end
+
+    // Datapath
+    always_ff @(posedge clk or posedge rst) begin
+        if (rst) begin
             X_reg <= '0;
             block_counter <= '0;
             L <= '0;
@@ -145,7 +153,6 @@ module MACGeneration #(parameter int MLen_W = 32)(
             aes_start <= 1'b0;
             aes_in <= '0;
         end else begin
-            state <= next_state;
             aes_start <= 1'b0;
 
             case (state)

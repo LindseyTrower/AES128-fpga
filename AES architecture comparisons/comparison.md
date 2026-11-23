@@ -17,7 +17,8 @@ Utilization report:
 # 2. Fully unrolled architecture:
 
 Timing:
-- The maximal clock frequency achieved without any failing endpoints was 20 MHz or a period of 50 ns
+- The maximal clock frequency achieved without any failing endpoints was 20 MHz or a period of 50 ns, the reason for such a abysmal Fmax is the
+  extremely long critical path. Eventhough it only takes 2 cycles it is stil slower than the original architecture (64.8ns vs 100ns)
 - The WNS or worst negative slack was 0.852 ns
 - The WHS or worst hold slack wass 0.260 ns
 
