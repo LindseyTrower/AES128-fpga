@@ -2,7 +2,6 @@
 
 module tb_MACGeneration;
 
-    // Parameter
     parameter int MLen_W = 32;
 
     // Testbench Signals
@@ -21,7 +20,7 @@ module tb_MACGeneration;
     logic T_ready;
     logic [127:0] T;
 
-    // Instantiate the DUT (Device Under Test)
+    // Instantiate the DUT
     MACGeneration #(.MLen_W(MLen_W)) u_dut(
         .clk(clk),
         .rst(rst),

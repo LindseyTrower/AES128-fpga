@@ -26,7 +26,7 @@ module tb_aes_ctr();
     integer fail_count;
     integer total_tests;
 
-    // Instantiate the AES-CTR streaming wrapper
+    // Instantiate the AES-CTR Device Under Test
     aes_ctr u_dut (
         .clk(clk),
         .rst(rst),

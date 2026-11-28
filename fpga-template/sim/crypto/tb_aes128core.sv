@@ -15,7 +15,7 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
     integer fail_count;
     integer total_tests;
 
-    // Instantiate the Unit Under Test (UUT)
+    // Instantiate the Device Under Test
     generate
         if (CORE == 1) begin : dut
             aes128_core_unrolled uut(
