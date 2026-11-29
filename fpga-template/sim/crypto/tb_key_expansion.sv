@@ -22,11 +22,8 @@ module tb_key_expansion();
         // Loop through rounds 1 to 10 iteratively
         for (i = 1; i <= 10; i = i + 1) begin
             round = i;
-            #10; // Small delay for combinatorial propagation
-            
-            $display("Round %0d Key: %h", i, key_out);
-            
-            // Feed the current round key back as input to generate the next one
+            #10;
+            $display("Round %0d Key: %h", i, key_out);            
             key_in = key_out; 
         end
         #20;

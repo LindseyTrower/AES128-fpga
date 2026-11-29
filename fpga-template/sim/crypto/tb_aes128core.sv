@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 
-module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-based), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
+ // 0: aes128_core (FSM-based), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
+module tb_aes128_core #(parameter int CORE = 0)();
 
     // Signals for the DUT
     logic clk;
@@ -11,11 +12,12 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
     logic [127:0] data_out;
     logic done;
 
+    // Statistics
     integer pass_count;
     integer fail_count;
     integer total_tests;
 
-    // Instantiate the Device Under Test
+    // Instantiate the device under test
     generate
         if (CORE == 1) begin : dut
             aes128_core_unrolled uut(
@@ -66,19 +68,17 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
         while (done !== 1'b0)
             @(negedge clk);
 
-        // Apply test inputs
+        // Apply test inputs and pulse start
         @(negedge clk);
         key = test_key;
         data_in = plaintext;
         start = 1;
-
-        // Deactivate start after one clock cycle
         @(negedge clk);
         start = 0;
 
         // Wait until encryption is completed
         @(posedge done);
-        #1; // Stabilization delay
+        #1;
 
         // Compare output
         if (data_out === expected_ciphertext) begin
@@ -90,10 +90,7 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
                      total_tests, expected_ciphertext, data_out);
             fail_count = fail_count + 1;
         end
-
-        // Brief gap before the next test
         #20;
-
     end
     endtask
 
@@ -217,7 +214,7 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
         );
 
 
-        // Final verification summary
+        // Summary
         $display("");
         $display("==============================================");
         $display("AES-128 VERIFICATION SUMMARY");
@@ -231,9 +228,6 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
             $display("ALL TESTS PASSED!");
         else
             $display("SOME TESTS FAILED!");
-
         $finish;
-
     end
-
 endmodule

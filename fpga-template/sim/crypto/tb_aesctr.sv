@@ -22,11 +22,12 @@ module tb_aes_ctr();
     logic data_out_ready;
     logic busy;
 
+    // Statistics
     integer pass_count;
     integer fail_count;
     integer total_tests;
 
-    // Instantiate the AES-CTR Device Under Test
+    // Instantiate the AES-CTR device under test
     aes_ctr u_dut (
         .clk(clk),
         .rst(rst),
@@ -46,7 +47,6 @@ module tb_aes_ctr();
 
     // 100 MHz Clock Generation (10ns period)
     always #5 clk = ~clk;
-
     
     // TASK: Send one input block and verify its ciphertext
     task run_test(
@@ -170,7 +170,7 @@ module tb_aes_ctr();
         wait(busy == 1'b0);
         #20;
 
-        // 6. Final Verification Summary
+        // 6. Summary
         $display("");
         $display("==============================================");
         $display("AES-CTR VERIFICATION SUMMARY");
