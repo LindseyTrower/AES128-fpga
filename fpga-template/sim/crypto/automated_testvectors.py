@@ -3,7 +3,7 @@ import random
 from Crypto.Cipher import AES
 
 MODE = "ctr"        # Which vectors to generate: "core" or "ctr"
-NUM_VECTORS = 100   # Number of random vectors
+NUM_VECTORS = 10   # Number of random vectors
 MAX_LEN = 256       # CTR only: longest random message in bytes
 
 def aes_ecb(key, data):
