@@ -1,5 +1,5 @@
 module key_expansion(
-    input logic [127:0] key_in,             // The current round key, which for the first iteration is the master key
+    input logic [127:0] key_in,             // The current round key
     input logic [3:0] round,                // The current round, ranging from 1 to 10 which is used for R_con (a round constant)
     output logic [127:0] key_out
 );
@@ -49,5 +49,5 @@ module key_expansion(
             default: get_rcon = 32'h00000000;
         endcase
     endfunction
-
 endmodule
+// Rcon values doorlopen mbv document

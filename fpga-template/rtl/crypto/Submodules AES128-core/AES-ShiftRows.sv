@@ -1,6 +1,7 @@
-/*  The second step of a round of AES is ShiftRows
-    The 16 bytes of the AES state are arranged as a 4x4 matrix of bytes, then the following operations are done: 
-    Row 0: no shift, Row 1: shift left by 1, Row 2: shift left by  2, Row 3: shift left by 3.
+/* 
+The second step of a round of AES is ShiftRows
+The 16 bytes of the AES state are arranged as a 4x4 matrix of bytes, then the following operations are done: 
+Row 0: no shift, Row 1: shift left by 1, Row 2: shift left by  2, Row 3: shift left by 3.
 */
 module aes_shiftrows(
     input logic [127:0] in,

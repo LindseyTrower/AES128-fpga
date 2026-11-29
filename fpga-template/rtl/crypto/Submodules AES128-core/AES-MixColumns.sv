@@ -5,7 +5,7 @@ module aes_mixcolumns(
 );
     //  Helper function for Galois Field multiplication by 2 (xtime)
     function [7:0] xtime(input [7:0] b);
-        xtime = (b & 8'b10000000) ? ((b << 1) ^ 8'h1b) : (b << 1);    
+        xtime = (b & 8'b10000000) ? ((b << 1) ^ 8'h1b) : (b << 1);
     endfunction
 
     //  Helper function for mixing a 32-bit column word

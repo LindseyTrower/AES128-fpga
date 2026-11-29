@@ -5,7 +5,6 @@ module aes_round(
     input logic is_last_round,
     output logic [127:0] state_out
 );
-    
     logic [127:0] sub_bytes_out;
     logic [127:0] shift_rows_out;
     logic [127:0] mix_cols_out;
@@ -38,5 +37,5 @@ module aes_round(
         .round_key(round_key),
         .out(state_out)
     );
-
 endmodule
+// Reden kennen wrm het efficienter is om nog steeds mixcolumns te berekenen
