@@ -44,21 +44,27 @@ The table above gives an overview of everything discussed so far.
 ## Sharing a single FPGA board
 
 The resources that are available on the ArtyS7-25 board are the following:
-- 14,600 LUT's
-- 29,200 Flip-flops
-- 45 Block RAM (36 Kb)
-- 80 DSP Slices.
+- 32,600 LUT's
+- 65,200 Flip-flops
+- 16,300 F7 Muxes
+- 8,150 F8 Muxes
+- 75 Block RAM (36 Kb)
+- 120 DSP Slices.
 
-The most area-efficient AES-core (_) used only
-- 
-- 
-- 
-- 
+The most area-efficient AES-core (the 32-bit architecture) used only
+- 674 LUT's         (2.067%)
+- 404 Flip-Flops    (0.620%)
+- 128 F7 Muxes      (0.785%)
+- 40 F8 Muxes       (0.491%)
+- 0 Block RAM       (0%)
+- 0 DSP slices      (0%)
 
-at a clock speed of _ which is well above the 'required' 48 MHz
+at a clock speed of 222 MHz which is well above the 'required' 48 MHz. Something worth pointing out is that this is only the usage numbers for the core and doesn't include the modes of operation such as CTR or CMAC.
 
 The Lighthouse module uses:
 - 
 - 
 - 
 - 
+-
+-
