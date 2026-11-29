@@ -9,7 +9,7 @@ module aes_round32(
     logic [31:0] mix_col_out;
     logic [31:0] mix_col_mux_out;
 
-    // Step 1: SubBytes (4 S-boxes)
+    // Step 1: SubBytes
     aes_subword u_subbytes(
         .in(col_in),
         .out(sub_bytes_out)
@@ -26,5 +26,4 @@ module aes_round32(
 
     // Step 4: AddRoundKey with one word of the round key
     assign col_out = mix_col_mux_out ^ round_key_word;
-
 endmodule

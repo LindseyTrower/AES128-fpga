@@ -12,7 +12,7 @@ module aes128_core_unrolled (
     logic busy;
     logic [127:0] aes_block;
     logic [127:0] master_key;
-    logic [127:0] ciphertext_reg;
+    logic [127:0] ciphertext;
     logic done_reg;
 
     // Index r holds the state and round key after round r
@@ -42,7 +42,7 @@ module aes128_core_unrolled (
         end
     endgenerate
 
-    assign data_out = ciphertext_reg;
+    assign data_out = ciphertext;
     assign done = done_reg;
 
     always_ff @(posedge clk or posedge rst) begin
@@ -50,13 +50,13 @@ module aes128_core_unrolled (
             busy <= 1'b0;
             aes_block <= 128'h0;
             master_key <= 128'h0;
-            ciphertext_reg <= 128'h0;
+            ciphertext <= 128'h0;
             done_reg <= 1'b0;
         end else begin
             done_reg <= 1'b0;
 
             if (busy) begin
-                ciphertext_reg <= round_output[10];
+                ciphertext <= round_output[10];
                 done_reg <= 1'b1;
                 busy <= 1'b0;
             end else if (start) begin
@@ -72,4 +72,4 @@ endmodule
 
 // Done goes high 2 cycles after start goes high:
 // 1. 1 cycle is used to load the data and key
-// 2. All 10 rounds are done in 1 cycle
+// 2. All 10 rounds are computed in 1 cycle

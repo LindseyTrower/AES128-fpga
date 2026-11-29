@@ -23,7 +23,7 @@ module aes_ctr (
     localparam WAIT_AES = 2'b10;
     localparam OUTPUT_DATA = 2'b11;
 
-    // FSM state register and next-state signal
+    // Current state and next state of the FSM    
     logic [1:0] state, next_state;
 
     // Internal registers
@@ -63,7 +63,7 @@ module aes_ctr (
         end
     end
 
-    // Updates the state on the rising clock edge
+    // FSM state register
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
             state <= IDLE;
@@ -72,9 +72,8 @@ module aes_ctr (
         end
     end
 
-    // Datapath Registers
+    // Datapath
     always_ff @(posedge clk or posedge rst) begin
-        // All internal registers are forced to 0 if reset goes high
         if (rst) begin
             ctr_reg <= 128'h0;
             data_buffered <= 128'h0;
@@ -87,7 +86,6 @@ module aes_ctr (
         end else begin
             aes_start <= 1'b0;                              // Default to 0, only set to 1 in PROCESS state when data is valid
             case (state)
-
                 IDLE: begin
                     data_out_valid <= 1'b0;
                     if (start) begin
@@ -147,7 +145,7 @@ module aes_ctr (
                 end
             end
 
-            WAIT_AES: begin         // Waits for aes_done, about 12 cycles after aes_start
+            WAIT_AES: begin         // Waits for aes_done, about 42 cycles after aes_start
                 if (aes_done) begin
                     next_state = OUTPUT_DATA;
                 end

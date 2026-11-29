@@ -69,7 +69,7 @@ The usage numbers for the CTR and CMAC mode together (using the 32-bit architect
 - 0 Block RAM       (0%)
 - 0 DSP slices      (0%)
 
-Another thing to note is that these numbers have only been achievied by adding the individual modes. A joint synthesis can come out slightly different.
+Another thing to note is that these numbers have only been achieved by adding the usges of the individual modes. A joint synthesis can result to slightly different numbers.
 
 The Lighthouse module uses:
 - 

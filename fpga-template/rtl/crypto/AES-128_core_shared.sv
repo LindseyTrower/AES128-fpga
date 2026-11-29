@@ -7,7 +7,6 @@ module aes128_core (
     output logic [127:0] data_out,
     output logic done
 );
-
     // FSM States
     localparam IDLE = 2'b01;
     localparam ROUND = 2'b10;
@@ -20,7 +19,7 @@ module aes128_core (
     logic [3:0] round_cnt;
     logic [127:0] aes_block;
     logic [127:0] current_key;
-    logic [127:0] ciphertext_reg;
+    logic [127:0] ciphertext;
     logic done_reg;
 
     logic [127:0] round_key;
@@ -44,10 +43,10 @@ module aes128_core (
 
     // Assert last round flag when counter reaches round 10
     assign is_last = (round_cnt == 4'd10);
-    assign data_out = ciphertext_reg;
+    assign data_out = ciphertext;
     assign done = done_reg;
 
-    // FSM State Register
+    // FSM state register
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
             state <= IDLE;
@@ -62,7 +61,7 @@ module aes128_core (
             round_cnt <= 4'd1;
             aes_block <= 128'h0;
             current_key <= 128'h0;
-            ciphertext_reg <= 128'h0;
+            ciphertext <= 128'h0;
             done_reg <= 1'b0;
         end else begin
             case (state)
@@ -86,14 +85,14 @@ module aes128_core (
                 end
 
                 DONE: begin
-                    ciphertext_reg <= aes_block;
+                    ciphertext <= aes_block;
                     done_reg <= 1'b1;
                 end
             endcase
         end
     end
 
-    // FSM Combinational Next-State Logic
+    // FSM combinational next-state logic
     always_comb begin
         next_state = state;
         case (state)
@@ -104,7 +103,6 @@ module aes128_core (
             end
 
             ROUND: begin
-                // Transition to DONE during the cycle in which round 10 is computed
                 if (round_cnt == 4'd10) begin
                     next_state = DONE;
                 end
@@ -114,7 +112,9 @@ module aes128_core (
                 next_state = IDLE;
             end
 
-            default: next_state = IDLE;
+            default: begin
+                next_state = IDLE;
+            end
         endcase
     end
 

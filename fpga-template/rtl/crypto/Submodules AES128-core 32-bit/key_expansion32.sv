@@ -40,5 +40,6 @@ module key_expansion32(
             default: get_rcon = 32'h00000000;
         endcase
     endfunction
-
 endmodule
+
+// This is a really confusing module, definitlity needs another look at

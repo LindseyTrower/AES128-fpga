@@ -22,12 +22,12 @@ module aes128_core_32bit (
     logic [1:0] col_cnt;
     logic [127:0] aes_block;
     logic [127:0] key_words;
-    logic [127:0] ciphertext_reg;
+    logic [127:0] ciphertext;
     logic done_reg;
 
     logic [31:0] round_key_word;
     logic [31:0] column_out;
-    logic [127:0] shifted_block;
+    logic [127:0] rotated_block;
     logic [127:0] shift_rows_out;
     logic [127:0] load_block;
     logic is_last_round;
@@ -49,11 +49,11 @@ module aes128_core_32bit (
         .col_out(column_out)
     );
 
-    assign shifted_block = {aes_block[95:0], column_out};
+    assign rotated_block = {aes_block[95:0], column_out};
 
     // ShiftRows for the next round
     aes_shiftrows u_shiftrows_round(
-        .in(shifted_block),
+        .in(rotated_block),
         .out(shift_rows_out)
     );
 
@@ -65,7 +65,7 @@ module aes128_core_32bit (
 
     assign is_last_round = (round_cnt == 4'd10);
     assign is_last_col = (col_cnt == 2'd3);
-    assign data_out = ciphertext_reg;
+    assign data_out = ciphertext;
     assign done = done_reg;
 
     // FSM State Register
@@ -84,7 +84,7 @@ module aes128_core_32bit (
             col_cnt <= 2'd0;
             aes_block <= 128'h0;
             key_words <= 128'h0;
-            ciphertext_reg <= 128'h0;
+            ciphertext <= 128'h0;
             done_reg <= 1'b0;
         end else begin
             case (state)
@@ -107,19 +107,19 @@ module aes128_core_32bit (
                         aes_block <= shift_rows_out;
                         round_cnt <= round_cnt + 4'd1;
                     end else begin
-                        aes_block <= shifted_block;
+                        aes_block <= rotated_block;
                     end
                 end
 
                 DONE: begin
-                    ciphertext_reg <= aes_block;
+                    ciphertext <= aes_block;
                     done_reg <= 1'b1;
                 end
             endcase
         end
     end
 
-    // FSM Combinational Next-State Logic
+    // FSM combinational next-state logic
     always_comb begin
         next_state = state;
         case (state)

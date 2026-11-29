@@ -242,5 +242,4 @@ module MACGeneration #(parameter int MLen_W = 32)(
             default: next_state = IDLE;
         endcase
     end
-
 endmodule
