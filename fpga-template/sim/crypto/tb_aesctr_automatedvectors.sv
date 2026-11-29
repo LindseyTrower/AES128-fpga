@@ -198,9 +198,6 @@ module tb_aes_ctr_automatedvectors();
                          total_tests, file_key, nonce,
                          num_blocks, last_block_byte_count);
             end
-
-            if (total_tests % 100 == 0)
-                $display("%0d messages done", total_tests);
         end
 
         $fclose(file_handle);
