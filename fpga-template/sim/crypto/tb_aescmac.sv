@@ -132,7 +132,7 @@ module tb_MACGeneration;
         blk_data = '0;
         T_ready = 0;
 
-        // Apply Reset
+        // Release Reset
         #20;
         rst = 0;
         #20;

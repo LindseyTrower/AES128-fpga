@@ -109,7 +109,7 @@ module tb_aes128_core #(parameter int CORE = 0)();      // 0: aes128_core (FSM-b
         fail_count = 0;
         total_tests = 0;
 
-        // Apply Reset
+        // Release Reset
         #20;
         rst = 0;
         #20;

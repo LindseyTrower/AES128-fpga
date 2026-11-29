@@ -120,7 +120,7 @@ module tb_aes_ctr();
         fail_count = 0;
         total_tests = 0;
 
-        // 2. Apply Reset
+        // 2. Release Reset
         #20;
         rst = 0;
         #20;
