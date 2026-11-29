@@ -47,5 +47,39 @@ Utilization report:
 - The total number of F7 MUXes are 128
 - The total number of F8 MUXes are 40
 
-# 4. Conclusion
+# 4. Conclusion for the core
 Seeing as at the moment it is unknown how much area the Lighthouse module needs. The best choice or the one using the least amount of area is the 32-bit architecture.
+
+# 5. AES-CTR
+Using the 32-bit core, AES-CTR has the following usage-rates, timing & power:
+
+Timing:
+- The maximal clock frequency achieved without any failing endpoints was +- 162.6 MHz or a period of 6.15 ns.
+- The WNS or worst negative slack was 0.068 ns
+- The WHS or worst hold slack wass 0.098 ns
+
+Power:
+- The total on-chip power was 0.098W
+
+Utilization report:
+- The total number of slice LUT's as logic are 894
+- The total number of slice registers as FFs are 926
+- The total number of F7 MUXes are 128
+- The total number of F8 MUXes are 40
+
+# 6. AES-CMAC
+Using the 32-bit core, AES-CMAC has the following usage-rates, timing & power:
+
+Timing:
+- The maximal clock frequency achieved without any failing endpoints was +- 194 MHz or a period of 5.15 ns.
+- The WNS or worst negative slack was 0.052 ns
+- The WHS or worst hold slack wass 0.147 ns
+
+Power:
+- The total on-chip power was 0.101W
+
+Utilization report:
+- The total number of slice LUT's as logic are 1054
+- The total number of slice registers as FFs are 955
+- The total number of F7 MUXes are 128
+- The total number of F8 MUXes are 40

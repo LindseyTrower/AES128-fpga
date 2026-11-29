@@ -107,7 +107,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
     assign is_last_block = (block_counter == total_blocks - 1);
 
     // 1. Instantiate the aes128 core
-    aes128_core u_aes_core(
+    aes128_core_32bit u_aes_core(
         .clk(clk),
         .rst(rst),
         .start(aes_start),
