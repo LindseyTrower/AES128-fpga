@@ -1,6 +1,6 @@
 module tb_aes_ctr_automatedvectors();
 
-    parameter string FILE = "ctr_vectors.txt";
+    parameter string FILE = "/users/students/r1043512/beetle7/fpga-template/sim/crypto/ctr_vectors.txt";
 
     // Testbench signals
     logic clk;
