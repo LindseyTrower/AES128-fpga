@@ -16,7 +16,7 @@ Each module has its own pins, the pins are derived from the `ArtyS7.xdc` constra
 ## Shared resources
 - **Clock & reset:** both the modules use  `clk_48m` & `reset_sync` from `ArtyS7Top.sv`.
 - **Shared Files:** `ArtyS7Top.sv` and the constraints file `ArtyS7.xdc`, each submodule only changes their own instance block.
--**LED's:** All four of the boards LED's are used by the Lighthouse submodule.
+- **LED's:** All four of the boards LED's are used by the Lighthouse submodule.
 
 | Top-level port | Direction | Pin | Owner | Connects to | Format |
 | --- | --- | --- | --- | --- | --- |
@@ -34,12 +34,12 @@ The table above gives an overview of everything discussed so far.
 
 ## Communication protocols
 - **LH => Pico 2:** Lighthouse's 12-byte streams at 230400 baud 8N1.
-- **SWIPT => Crypto:** The encrypted waypoint message as a byte stream at 230400 baud 8N1. The layout of this byte stream is unavaliable at the moment, this will be known after T2.
-- **Crypto => Pico 2:** This follow the same conventions as Lighthouse, 230400 baud 8N1. This means the Pico 2 can parse both byte streams the same way. 
+- **SWIPT => Crypto:** The encrypted waypoint message as a byte stream at 230400 baud 8N1. The layout of this byte stream is unavailable at the moment, this will be known after T2.
+- **Crypto => Pico 2:** This follows the same conventions as Lighthouse, 230400 baud 8N1. This means the Pico 2 can parse both byte streams the same way. 
 
-- Seeing as the Pico 2 recieves LH & Crypto on two seperate UART recievers, there is no need to add identifiers or anything like that. The Pico 2 will need to tell the Rasbperry Pi 5 which byte stream is from who. The Pico 2 does this by tagging each message/byte stream with its source (Crypto or LH).
+- Seeing as the Pico 2 recieves LH & Crypto on two separate UART recievers, there is no need to add identifiers or anything like that. The Pico 2 will need to tell the Raspberry Pi 5 which byte stream is from who. The Pico 2 does this by tagging each message/byte stream with its source (Crypto or LH).
 
-- There is also no need to wait before sending dbyte streams seeing as the submodules transmit on seperate UART links.
+- There is also no need to wait before sending byte streams seeing as the submodules transmit on separate UART links.
 
 ## Sharing a single FPGA board
 
@@ -69,7 +69,7 @@ The usage numbers for the CTR and CMAC mode together (using the 32-bit architect
 - 0 Block RAM       (0%)
 - 0 DSP slices      (0%)
 
-Another thing to note is that these numbers have only been achieved by adding the usges of the individual modes. A joint synthesis can result to slightly different numbers.
+Another thing to note is that these numbers have only been achieved by adding the usges of the individual modes. A joint synthesis can result in slightly different numbers.
 
 The Lighthouse module uses:
 - 1744 LUT's        (5.350%)
@@ -88,7 +88,7 @@ So the total usage numbers are for the time being the following:
 - 0 DSP slices      (0%)
 
 Conclusion:
-The totals for all the resources are well below the maximum which means we're definitly of to a good start. Something worth mentioning is that these are only an estimate and not a final result due to the following reasons:
+The totals for all the resources are well below the maximum which means we're definitly off to a good start. Something worth mentioning is that these are only an estimate and not a final result due to the following reasons:
 
--**Summed:** For crypto the sum of the seperately synthesised modes has been used, even though the core is reused in both modes.
+-**Summed:** For crypto the sum of the separately synthesised modes has been used, even though the core is reused in both modes.
 - **Incomplete:** These are the numbers for an incomplete crypto module, AES-CCM has not yet been implemented.
