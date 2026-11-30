@@ -152,7 +152,7 @@ module aes_ctr (
             end
 
             OUTPUT_DATA: begin      // This state handles the downstream handshake, 
-                                    // It waits until the receiver is ready to accept the ciphertext.
+                                    // It waits until the receiver is ready to accept the output block.
                 if (data_out_ready) begin
                     if (last_buffered) begin
                         next_state = IDLE;      // Last block accepted by the receiver: return to IDLE
