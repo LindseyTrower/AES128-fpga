@@ -118,7 +118,7 @@ module tb_aes128_core #(parameter int CORE = 0)();
         $display("==============================================");
 
 
-        // TEST VECTOR 1: NIST SP 800-38A Appendix F.1.1
+        // TEST VECTOR 1: NIST SP 800-38A Appendix F.1.1 #1
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
             128'h6bc1bee22e409f96e93d7e117393172a,
@@ -126,7 +126,7 @@ module tb_aes128_core #(parameter int CORE = 0)();
         );
 
 
-        // TEST VECTOR 2: NIST SP 800-38A Appendix F.1.2
+        // TEST VECTOR 2: NIST SP 800-38A Appendix F.1.1 #2
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
             128'hae2d8a571e03ac9c9eb76fac45af8e51,
@@ -134,7 +134,7 @@ module tb_aes128_core #(parameter int CORE = 0)();
         );
 
 
-        // TEST VECTOR 3: NIST SP 800-38A Appendix F.1.3
+        // TEST VECTOR 3: NIST SP 800-38A Appendix F.1.3 #3
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
             128'h30c81c46a35ce411e5fbc1191a0a52ef,
@@ -142,7 +142,7 @@ module tb_aes128_core #(parameter int CORE = 0)();
         );
 
 
-        // TEST VECTOR 4: NIST SP 800-38A Appendix F.1.4
+        // TEST VECTOR 4: NIST SP 800-38A Appendix F.1.4 #4
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
             128'hf69f2445df4f9b17ad2b417be66c3710,
