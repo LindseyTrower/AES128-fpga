@@ -23,11 +23,11 @@ Each module has its own pins, the pins are derived from the `ArtyS7.xdc` constra
 | `clk_in` | in | R2 | Shared | 100 MHz oscillator | – |
 | `reset_in` | in | G15 | Shared | BTN0 (or a Pico pin) | Active high |
 | `PD_d[3:0]`, `PD_envelope[3:0]` | inout | ck_io[0..7] | LH | 4 photodiode sensors | D/E lines |
-| `LH_uart_tx_out` | out | U15 | LH | Pico 2 | 230400 8N1, 12-byte frames |
+| `LH_uart_tx_out` | out | U15 | LH | Pico 2 | 230400 8N1, 12-byte streams |
 | `SWIPT_uart_rx_out` | in | U18 | Crypto | SWIPT module (isolated) | 230400 8N1, encrypted waypoint |
 | `SWIPT_uart_tx_out` | out | U17 | Crypto | SWIPT module (isolated) | 230400 8N1, reserved |
 | `CRYPTO_uart_rx_out` | in | P13 | Crypto | Pico 2 | 230400 8N1, commands (reserved) |
-| `CRYPTO_uart_tx_out` | out | U16 | Crypto | Pico 2 | 230400 8N1, Crypto frames |
+| `CRYPTO_uart_tx_out` | out | U16 | Crypto | Pico 2 | 230400 8N1, Crypto byte streams |
 | `led[3:0]` | out | H15, E13, F13, E18 | LH | LD5–LD2 | Status |
 
 The table above gives an overview of everything discussed so far.
@@ -37,9 +37,9 @@ The table above gives an overview of everything discussed so far.
 - **SWIPT => Crypto:** The encrypted waypoint message as a byte stream at 230400 baud 8N1. The layout of this byte stream is unavaliable at the moment, this will be known after T2.
 - **Crypto => Pico 2:** This follow the same conventions as Lighthouse, 230400 baud 8N1. This means the Pico 2 can parse both byte streams the same way. 
 
-- Seeing as the Pico 2 recieves LH & Crypto on two seperate UART recievers, each wired to its own FPGA pin, there is no need to add identifiers or anything like that. The Pico 2 will need to tell the Rasbperr Pi 5 which byte stream is which. The Pico 2 does this by tagging each message/byte stream with its source (Crypto or LH).
+- Seeing as the Pico 2 recieves LH & Crypto on two seperate UART recievers, there is no need to add identifiers or anything like that. The Pico 2 will need to tell the Rasbperry Pi 5 which byte stream is from who. The Pico 2 does this by tagging each message/byte stream with its source (Crypto or LH).
 
-- There is also no need for waiting to send byte streams seeing as the submodules transmit on seperate UART links.
+- There is also no need to wait before sending dbyte streams seeing as the submodules transmit on seperate UART links.
 
 ## Sharing a single FPGA board
 
