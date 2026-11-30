@@ -90,5 +90,5 @@ So the total usage numbers are for the time being the following:
 Conclusion:
 The totals for all the resources are well below the maximum which means we're definitly off to a good start. Something worth mentioning is that these are only an estimate and not a final result due to the following reasons:
 
--**Summed:** For crypto the sum of the separately synthesised modes has been used, even though the core is reused in both modes.
+- **Summed:** For crypto the sum of the separately synthesised modes has been used, even though the core is reused in both modes.
 - **Incomplete:** These are the numbers for an incomplete crypto module, AES-CCM has not yet been implemented.
