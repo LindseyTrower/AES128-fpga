@@ -72,9 +72,23 @@ The usage numbers for the CTR and CMAC mode together (using the 32-bit architect
 Another thing to note is that these numbers have only been achieved by adding the usges of the individual modes. A joint synthesis can result to slightly different numbers.
 
 The Lighthouse module uses:
-- 
-- 
-- 
-- 
--
--
+- 1744 LUT's        (5.350%)
+- 241 Flip-Flops    (0.370%)
+- TBD F7 Muxes      (0%)
+- TBD F8 Muxes      (0%)
+- 4 Block RAM       (5.333%)
+- 0 DSP slices      (0%)
+
+So the total usage numbers are for the time being the following:
+- 3692 LUT's        (11.325%)
+- 2122 Flip-Flops   (3.255%)
+- 256 F7 Muxes      (1.571%)
+- 80 F8 Muxes       (0.9816%)
+- 4 Block RAM       (5.333%)
+- 0 DSP slices      (0%)
+
+Conclusion:
+The totals for all the resources are well below the maximum which means we're definitly of to a good start. Something worth mentioning is that these are only an estimate and not a final result due to the following reasons:
+
+-**Summed:** For crypto the sum of the seperately synthesised modes has been used, even though the core is reused in both modes.
+- **Incomplete:** These are the numbers for an incomplete crypto module, AES-CCM has not yet been implemented.
