@@ -57,7 +57,7 @@ module aes128_core_32bit (
         .out(shift_rows_out)
     );
 
-    // Initial Round 0: AddRoundKey of the plaintext with master key
+    // Round 0 AddRoundKey and then round 1 ShiftRows
     aes_shiftrows u_shiftrows_load(
         .in(data_in ^ key),
         .out(load_block)
