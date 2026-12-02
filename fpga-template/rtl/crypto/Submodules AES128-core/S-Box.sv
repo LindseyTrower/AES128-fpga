@@ -96,7 +96,7 @@ endmodule
     - Each byte value in the S-box is generated mathematically through two steps in 
       Galois Field arithmetic GF(256)/GF(2^8):
       1) Finding the multiplicative inverse
-      2) Applying a bitwise affine transformation matrix. Multiplying by a fixed matrix and afterwards adding the constant 0x'63
+      2) Applying a bitwise affine transformation matrix. Multiplying by a fixed matrix and afterwards adding the constant 0x63
     - Instead of calculating all of these values every single clockcycle, a lookuptable is used
     - For this table I used table 4 of NIST FIPS 197 document, this was made with the use of a LLM, namely Gemini
 */

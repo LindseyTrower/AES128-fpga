@@ -29,7 +29,7 @@ module tb_MACBlockPrep;
         last = 1'b0;
         bytes = 16;
         #10;
-        $display("Test 1 (Intermediate Block): M_out = 0%h (Expected: M)", M_out);
+        $display("Test 1 (Intermediate Block): M_out = 0x%h (Expected: M)", M_out);
         assert(M_out == M) else $error("Test 1 Failed!");
 
         // Test Case 2: Complete final block (last = 1, bytes = 16) => M XOR K1
