@@ -38,4 +38,3 @@ module aes_round(
         .out(state_out)
     );
 endmodule
-// Reden kennen wrm het efficienter is om nog steeds mixcolumns te berekenen

@@ -26,6 +26,7 @@ module tb_key_expansion();
             $display("Round %0d Key: %h", i, key_out);            
             key_in = key_out; 
         end
+        assert(key_out == 128'hd014f9a8c9ee2589e13f0cc8b6630ca6) else $error("Final key is incorrect!");
         #20;
         $finish;
     end

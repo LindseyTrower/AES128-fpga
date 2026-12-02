@@ -44,7 +44,7 @@ module tb_MACBlockPrep;
         bytes = 5; // Only first 5 bytes of M are valid
         #10;
         $display("Test 3 (Incomplete Final Block): M_out = 0x%h", M_out);
-        
+        assert(M_out == 128'h8899eeffcca222222222222222222222) else $error("Test 3 failed!");  
         $finish;
     end
 endmodule

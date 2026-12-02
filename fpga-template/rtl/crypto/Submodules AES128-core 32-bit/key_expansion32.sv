@@ -41,5 +41,3 @@ module key_expansion32(
         endcase
     endfunction
 endmodule
-
-// This is a really confusing module, definitlity needs another look at

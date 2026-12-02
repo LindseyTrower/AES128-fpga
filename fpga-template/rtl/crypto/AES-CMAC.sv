@@ -58,7 +58,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
     input logic start,
     input logic [127:0] key,
     input logic [MLen_W -1:0] MLen,     
-    input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation of the MSB's is needed)
+    input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation must be applied (keeping the MSB's)
                                         // (Currently unused, may be needed in the future)
     
     input logic blk_valid,
@@ -167,7 +167,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
 
                 GEN_L: begin
                     if (aes_done) begin
-                        L <= aes_out;       // Encrypt C_0 = 0^128
+                        L <= aes_out;       // L = CIPH_K(0^128)
                     end
                 end
 

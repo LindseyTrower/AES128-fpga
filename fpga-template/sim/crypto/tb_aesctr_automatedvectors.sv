@@ -1,3 +1,5 @@
+`timescale 1ns / 1ps
+
 module tb_aes_ctr_automatedvectors();
 
     parameter string FILE = "../../../../../sim/crypto/ctr_vectors.txt";

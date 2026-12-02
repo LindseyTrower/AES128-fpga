@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
- // 0: aes128_core (FSM-based), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
+ // 0: aes128_core (iterative), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
 module tb_aes128_core #(parameter int CORE = 0)();
 
     // Signals for the DUT
@@ -134,7 +134,7 @@ module tb_aes128_core #(parameter int CORE = 0)();
         );
 
 
-        // TEST VECTOR 3: NIST SP 800-38A Appendix F.1.3 #3
+        // TEST VECTOR 3: NIST SP 800-38A Appendix F.1.1 #3
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
             128'h30c81c46a35ce411e5fbc1191a0a52ef,
@@ -142,7 +142,7 @@ module tb_aes128_core #(parameter int CORE = 0)();
         );
 
 
-        // TEST VECTOR 4: NIST SP 800-38A Appendix F.1.4 #4
+        // TEST VECTOR 4: NIST SP 800-38A Appendix F.1.1 #4
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
             128'hf69f2445df4f9b17ad2b417be66c3710,
