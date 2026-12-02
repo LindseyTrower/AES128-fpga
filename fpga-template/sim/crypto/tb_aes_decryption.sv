@@ -11,9 +11,6 @@ module tb_aes_decryption_core();
     logic [127:0] data_out;
     logic done;
 
-    // The cipher key of the current test vector
-    logic [127:0] cipher_key;
-
     // Statistics
     integer pass_count;
     integer fail_count;
@@ -29,23 +26,6 @@ module tb_aes_decryption_core();
         .data_out(data_out),
         .done(done)
     );
-
-    logic [127:0] tb_round_key [0:10];
-    assign tb_round_key[0] = cipher_key;
-
-    genvar r;
-    generate
-        for (r = 1; r <= 10; r++) begin
-            localparam logic [3:0] ROUND_NUM = r;
-            key_expansion u_key_exp(
-                .key_in(tb_round_key[r-1]),
-                .round(ROUND_NUM),
-                .key_out(tb_round_key[r])
-            );
-        end
-    endgenerate
-
-    assign key = tb_round_key[10];
 
     // Clock Generation: 100 MHz (10ns period)
     always #5 clk = ~clk;
@@ -65,7 +45,7 @@ module tb_aes_decryption_core();
 
         // Apply test inputs and pulse start
         @(negedge clk);
-        cipher_key = test_key;
+        key = test_key;
         data_in = ciphertext;
         start = 1;
         @(negedge clk);
@@ -94,7 +74,7 @@ module tb_aes_decryption_core();
         clk = 0;
         rst = 1;
         start = 0;
-        cipher_key = 128'h0;
+        key = 128'h0;
         data_in = 128'h0;
 
         pass_count = 0;

@@ -8,9 +8,9 @@ module aes128_core (
     output logic done
 );
     // FSM States
-    localparam IDLE = 2'b01;
-    localparam ROUND = 2'b10;
-    localparam DONE = 2'b11;
+    localparam IDLE = 2'b00;
+    localparam ROUND = 2'b01;
+    localparam DONE = 2'b10;
 
     // Current state and next state of the FSM    
     logic [1:0] state, next_state;

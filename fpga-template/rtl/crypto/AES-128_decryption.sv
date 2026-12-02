@@ -8,7 +8,8 @@ module aes128_decryption(
     output logic done
 );
     // FSM States
-    localparam IDLE = 2'b01;
+    localparam IDLE = 2'b00;
+    localparam KEY_EXP = 2'b01;
     localparam ROUND = 2'b10;
     localparam DONE = 2'b11;
 
@@ -22,9 +23,17 @@ module aes128_decryption(
     logic [127:0] plaintext;
     logic done_reg;
 
+    logic [127:0] fwd_key;
     logic [127:0] round_key;
     logic [127:0] round_output;
     logic is_last;
+
+    // Instatiate the forward key expansion to walk forwards
+    key_expansion u_key_exp(
+        .key_in(current_key),
+        .round(round_cnt),
+        .key_out(fwd_key)
+    );
 
     // Instantiate Inverse Key Expansion Module, steps the round key back by one: K(r) -> K(r-1)
     invkey_expansion u_invkey_exp(
@@ -58,7 +67,7 @@ module aes128_decryption(
     // Datapath
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
-            round_cnt <= 4'd10;
+            round_cnt <= 4'd1;
             aes_block <= 128'h0;
             current_key <= 128'h0;
             plaintext <= 128'h0;
@@ -68,10 +77,18 @@ module aes128_decryption(
                 IDLE: begin
                     done_reg <= 1'b0;
                     if (start) begin
-                        // Initial Round: AddRoundKey of the ciphertext with the last round key K10
-                        aes_block <= data_in ^ key;
+                        aes_block <= data_in;
                         current_key <= key;
-                        round_cnt <= 4'd10;
+                        round_cnt <= 4'd1;
+                    end
+                end
+
+                KEY_EXP: begin
+                    current_key <= fwd_key;
+                    if (round_cnt == 4'd10) begin
+                        aes_block <= aes_block ^ fwd_key;
+                    end else begin
+                        round_cnt <= round_cnt + 4'd1;
                     end
                 end
 
@@ -98,6 +115,12 @@ module aes128_decryption(
         case (state)
             IDLE: begin
                 if (start) begin
+                    next_state = KEY_EXP;
+                end
+            end
+
+            KEY_EXP: begin
+                if (round_cnt == 4'd10) begin
                     next_state = ROUND;
                 end
             end
@@ -118,3 +141,9 @@ module aes128_decryption(
         endcase
     end
 endmodule
+
+// Done goes high after 22 cycles:
+// 1. 1 cycle to load the ciphertext and key
+// 2. 10 cycles for the keys
+// 3. 10 cycles for the 10 inverse rounds
+// 4. 1 cycles to output the plaintext
