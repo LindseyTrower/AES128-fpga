@@ -84,7 +84,7 @@ module tb_MACGeneration;
             @(negedge clk);
             start = 1'b0;
 
-            // Calculate total blocks needed (safe for non-zero lengths)
+            // Number of blocks to send: an empty message still sends 1 block
             num_blocks = (test_mlen == 0) ? 1 : (test_mlen + 15) / 16;
 
             // Stream message blocks
@@ -167,6 +167,35 @@ module tb_MACGeneration;
                 40,
                 message_blocks,
                 128'hdfa66747de9ae63030ca32611497c827
+            );
+        end
+
+        // Test Vector 3: Empty message (MLen = 0)
+        begin
+            logic [127:0] message_blocks[1];
+            message_blocks[0] = '0;
+
+            run_test(
+                128'h2b7e151628aed2a6abf7158809cf4f3c,
+                0,
+                message_blocks,
+                128'hbb1d6929e95937287fa37d129b756746
+            );
+        end
+
+        // Test Vector 4: 4 full blocks
+        begin
+            logic [127:0] message_blocks[4];
+            message_blocks[0] = 128'h6bc1bee22e409f96e93d7e117393172a;
+            message_blocks[1] = 128'hae2d8a571e03ac9c9eb76fac45af8e51;
+            message_blocks[2] = 128'h30c81c46a35ce411e5fbc1191a0a52ef;
+            message_blocks[3] = 128'hf69f2445df4f9b17ad2b417be66c3710;
+
+            run_test(
+                128'h2b7e151628aed2a6abf7158809cf4f3c,
+                64,
+                message_blocks,
+                128'h51f0bebf7e3b9d92fc49741779363cfe
             );
         end
         $finish;

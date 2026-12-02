@@ -52,13 +52,13 @@ module MACverification(
     assign valid = (T_gen == T_rec);
 endmodule
 
-module MACGeneration #(parameter int MLen_W = 32)(
+module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
     input logic clk,
     input logic rst,                    // Active-high reset (asynchronous)
     input logic start,
     input logic [127:0] key,
-    input logic [MLen_W -1:0] MLen,     
-    input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation must be applied (keeping the MSB's)
+    input logic [MLen_W -1:0] MLen,     // In bytes
+    input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation must be applied (keeping the MSB's))
                                         // (Currently unused, may be needed in the future)
     
     input logic blk_valid,
@@ -87,7 +87,9 @@ module MACGeneration #(parameter int MLen_W = 32)(
     logic [127:0] L, K1, K2;
     logic [127:0] M_out;
     logic [127:0] X_reg;
-    
+    logic [127:0] key_reg;
+    logic [MLen_W-1:0] MLen_reg;
+
     // Block counting logic
     logic [MLen_W:0] total_blocks, block_counter;
     logic [4:0] last_bytes;
@@ -95,12 +97,12 @@ module MACGeneration #(parameter int MLen_W = 32)(
 
     // Calculate total blocks n and remaining bytes in the last block
     always_comb begin
-        if (MLen == 0) begin
+        if (MLen_reg == 0) begin
             total_blocks = 1;
             last_bytes = 0;
         end else begin
-            total_blocks = (MLen + 15) / 16;
-            last_bytes = ((MLen - 1) % 16) + 1;
+            total_blocks = (MLen_reg + 15) / 16;
+            last_bytes = ((MLen_reg - 1) % 16) + 1;
         end
     end
 
@@ -111,7 +113,7 @@ module MACGeneration #(parameter int MLen_W = 32)(
         .clk(clk),
         .rst(rst),
         .start(aes_start),
-        .key(key),
+        .key(key_reg),
         .data_in(aes_in),
         .data_out(aes_out),
         .done(aes_done)
@@ -150,6 +152,8 @@ module MACGeneration #(parameter int MLen_W = 32)(
             block_counter <= '0;
             L <= '0;
             T <= '0;
+            key_reg<= '0;
+            MLen_reg <= '0;
             aes_start <= 1'b0;
             aes_in <= '0;
         end else begin
@@ -159,6 +163,8 @@ module MACGeneration #(parameter int MLen_W = 32)(
                 IDLE: begin
                     block_counter <= 0;
                     if (start) begin
+                        key_reg <= key;
+                        MLen_reg <= MLen;
                         X_reg <= '0;        // C_0 = 0^128
                         aes_in <= '0;
                         aes_start <= 1'b1;

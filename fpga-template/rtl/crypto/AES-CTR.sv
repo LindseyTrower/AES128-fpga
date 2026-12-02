@@ -28,6 +28,7 @@ module aes_ctr (
 
     // Internal registers
     logic [127:0] ctr_reg;
+    logic [127:0] key_reg;
     logic [127:0] data_buffered;        // Temporary holders of the incoming data block when the AES-core is working
     logic last_buffered;
     logic [4:0] bytes_buffered;
@@ -44,7 +45,7 @@ module aes_ctr (
         .clk(clk),
         .rst(rst),
         .start(aes_start),
-        .key(key),
+        .key(key_reg),
         .data_in(aes_data_in),
         .data_out(aes_data_out),
         .done(aes_done)
@@ -83,6 +84,7 @@ module aes_ctr (
             data_out_valid  <= 1'b0;
             aes_start <= 1'b0;
             aes_data_in <= 128'h0;
+            key_reg <= 128'h0;
         end else begin
             aes_start <= 1'b0;                              // Default to 0, only set to 1 in PROCESS state when data is valid
             case (state)
@@ -90,6 +92,7 @@ module aes_ctr (
                     data_out_valid <= 1'b0;
                     if (start) begin
                         ctr_reg <= nonce_in;                // Load the initial counter
+                        key_reg <= key;
                     end
                 end
 
