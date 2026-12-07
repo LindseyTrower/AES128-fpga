@@ -5,19 +5,21 @@ module aes_ctr (
     input logic [127:0] key,
     input logic [127:0] nonce_in,       // Initial counter block (nonce = number used once)
     
+    output logic data_in_ready,
     input logic [127:0] data_in,
     input logic data_in_valid,
+
     input logic last_block,
     input logic [4:0] last_bytes,
-    output logic data_in_ready,
     
+    input logic data_out_ready,
     output logic [127:0] data_out,
     output logic data_out_valid,
-    input logic data_out_ready,
+    
     output logic busy
 );
 
-    // FSM State Parameters + current and next states
+    // FSM State Parameters
     localparam IDLE = 2'b00;
     localparam PROCESS = 2'b01;
     localparam WAIT_AES = 2'b10;
@@ -102,11 +104,7 @@ module aes_ctr (
                         last_buffered <= last_block;        // Save the final flag
 
                         // Only the final block can be partial, every other block uses all 16 bytes
-                        if (last_block && (last_bytes != 5'b10000)) begin
-                            bytes_buffered <= last_bytes;
-                        end else begin
-                            bytes_buffered <= 5'b10000;
-                        end
+                        bytes_buffered <= last_block ? last_bytes : 5'b10000;
 
                         aes_start <= 1'b1;                  
                         aes_data_in <= ctr_reg;             // Feed current counter to AES                  

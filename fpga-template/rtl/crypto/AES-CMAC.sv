@@ -79,7 +79,7 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
     // Current state and next state of the FSM    
     logic [2:0] state, next_state;
 
-    // Signals for the aes128 core
+    // Signals from the AES128-core
     logic aes_start, aes_done;
     logic [127:0] aes_in, aes_out;
 
@@ -106,6 +106,7 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
         end
     end
 
+    assign blk_ready = (state == PROCESS);
     assign is_last_block = (block_counter == total_blocks - 1);
 
     // 1. Instantiate the aes128 core
@@ -148,12 +149,13 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
     // Datapath
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
+            key_reg <= '0;
             X_reg <= '0;
+            MLen_reg <= '0;
             block_counter <= '0;
             L <= '0;
             T <= '0;
-            key_reg<= '0;
-            MLen_reg <= '0;
+            T_valid <= 1'b0;
             aes_start <= 1'b0;
             aes_in <= '0;
         end else begin
@@ -161,12 +163,13 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
 
             case (state)
                 IDLE: begin
+                    T_valid <= 1'b0;
                     block_counter <= 0;
                     if (start) begin
                         key_reg <= key;
                         MLen_reg <= MLen;
-                        X_reg <= '0;        // C_0 = 0^128
-                        aes_in <= '0;
+                        X_reg <= 128'h0;        // C_0 = 0^128
+                        aes_in <= 128'h0;
                         aes_start <= 1'b1;
                     end
                 end
@@ -190,9 +193,16 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
                         if (block_counter == total_blocks) begin
                             T <= aes_out;       // All blocks processed so capture Tag
                                                 // This is where you can apply truncation if Tlen is 64 for example you would do {aes_out[127:64], 64'b0}
+                            T_valid <= 1'b1;
                         end else begin
                             X_reg <= aes_out;   // Update running CBC value X = AES(K, X XOR M_i)
                         end
+                    end
+                end
+
+                DONE: begin
+                    if (T_ready) begin
+                        T_valid <= 1'b0;        // handshake done
                     end
                 end
 
@@ -204,8 +214,6 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
 // FSM Combinational Next-State Logic
     always_comb begin
         next_state = state;
-        blk_ready = 1'b0;
-        T_valid  = 1'b0;
 
         case (state)
             IDLE: begin
@@ -221,8 +229,6 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
             end
 
             PROCESS: begin
-                blk_ready = 1'b1; // Ready to accept message blocks
-
                 if (blk_valid && blk_ready) begin
                     next_state = WAIT_AES;
                 end
@@ -233,13 +239,12 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
                     if (block_counter == total_blocks) begin
                         next_state = DONE;
                     end else begin
-                    next_state = PROCESS;
+                        next_state = PROCESS;
                     end
                 end
             end
 
             DONE: begin
-                T_valid = 1'b1;
                 if (T_ready) begin
                     next_state = IDLE;
                 end

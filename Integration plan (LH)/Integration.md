@@ -92,3 +92,4 @@ The totals for all the resources are well below the maximum which means we're de
 
 - **Summed:** For crypto the sum of the separately synthesised modes has been used, even though the core is reused in both modes.
 - **Incomplete:** These are the numbers for an incomplete crypto module, AES-CCM has not yet been implemented.
+- **Missing:** The amount of F7 & F8 Muxes that the Lighthouse module uses is not known, the amount of Muxes used by Crypto is extremely low so this should not cause any trouble/problems.
