@@ -32,7 +32,7 @@ module tb_aes128_core_automatedvectors();
     always #5 clk = ~clk;
 
     // TASK: encrypt one block and check its ciphertext
-    task automatic run_test(
+    task run_test(
         input logic [127:0] test_key,
         input logic [127:0] plaintext,
         input logic [127:0] expected,

@@ -30,7 +30,6 @@ Utilization report:
 - The total number of F7 MUXes are 3032
 - The total number of F8 MUXes are 1034
 
-
 # 3. 32-bit architecture:
 
 Timing:
@@ -47,10 +46,29 @@ Utilization report:
 - The total number of F7 MUXes are 128
 - The total number of F8 MUXes are 40
 
-# 4. Conclusion for the core
+# 4. Throughput
+
+To calculate the throughput, we use the following formulas:
+
+```math
+\text{Throughput}\ [\text{Mb/s}] = \frac{128\ \text{bit} \times f_{max}\ [\text{MHz}]}{N_{cycles}}
+```
+
+with
+
+```math
+f_{max}\ [\text{MHz}] = \frac{1000}{T_{clk}\ [\text{ns}] - \text{WNS}\ [\text{ns}]}
+```
+
+- **Iterative:** The total throughput of this architecture is 2013,7 Mb/s.
+- **Unrolled:** The total throughput of this architecture is 1302,7 Mb/s.
+- **32-bit architecture:** The total throughput of this architecture is 678 Mb/s.
+
+
+# 5. Conclusion for the core
 Seeing as at the moment it is unknown how much area the Lighthouse module needs. The best choice or the one using the least amount of area is the 32-bit architecture.
 
-# 5. AES-CTR
+# 6. AES-CTR
 Using the 32-bit core, AES-CTR has the following usage-rates, timing & power:
 
 Timing:
@@ -67,7 +85,7 @@ Utilization report:
 - The total number of F7 MUXes are 128
 - The total number of F8 MUXes are 40
 
-# 6. AES-CMAC
+# 7. AES-CMAC
 Using the 32-bit core, AES-CMAC has the following usage-rates, timing & power:
 
 Timing:

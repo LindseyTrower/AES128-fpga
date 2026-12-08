@@ -52,7 +52,7 @@ module tb_aes_ctr_automatedvectors();
     always #5 clk = ~clk; 
 
     // TASK: start a new CTR message with its own key and nonce
-    task automatic start_session(
+    task start_session(
         input logic [127:0] k,
         input logic [127:0] n
         );
@@ -71,7 +71,7 @@ module tb_aes_ctr_automatedvectors();
     endtask
 
     // TASK: send one block and check its ciphertext
-    task automatic run_block(
+    task run_block(
         input logic [127:0] plaintext,
         input logic [127:0] expected,
         input logic is_last,
