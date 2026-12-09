@@ -5,7 +5,7 @@ The submodules Crypto & Lighthouse share the same FPGA. They need to both send t
 
 ## A more in depth System Level Diagram
 
-![alt text](cryptoANDlh.drawio.png "Zoomed in SLD")
+![alt text](SO&IP.drawio.png "Zoomed in SLD")
 
 All UART's have a baud rate of 230400 8N1.
 The clock, reset and toplevel files are shared. Both Crypto and Lighthouse have their own UART pins to Pico 2.
