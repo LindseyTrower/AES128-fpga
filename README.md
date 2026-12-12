@@ -15,13 +15,13 @@ The flow of the data is as follows: UART_RX -> CMAC verification -> CTR decrypti
 
 ### 3.1 AES128
 
-The original core is iterative based, one round is computed per cycle.
+The core which will be used in the car is the 32-bit one, one column is computed per cycle.
 - **FSM:** IDLE -> ROUND -> DONE
 
-### 3.1 AES-CTR
+### 3.2 AES-CTR
 
 AES-CTR is used for decryption.
-- **FSM:** IDLE -> PROCESS -> WAIT_AES -> DONE
+- **FSM:** IDLE -> PROCESS -> WAIT_AES -> OUTPUT_DATA
 
 ### 3.3 AES-CMAC
 
@@ -37,16 +37,21 @@ The following testbenches were made to verify the correctness of code:
 
 | Testbench | DUT | Vectors |
 |---|---|---|
-| `tb_aes128_core` | `aes128_core` | FIPS-197 C.1 & SP 800-38A F.1.1 |
+| `tb_aes128_core` | `aes128_core`, `aes128_core_unrolled`, `aes128_core_32bit` (chosen with `CORE`) | SP 800-38A F.1.1 + 8 edge cases |
+| `tb_aes128_core_automatedvectors` | `aes128_core_32bit` | Generated with Python |
+| `tb_key_expansion` | `key_expansion` | FIPS-197 A.1 |
+| `tb_aes_decryption_core` | `aes128_decryption` | SP 800-38A F.1.2 |
 | `tb_aes_ctr` | `aes_ctr` | SP 800-38A F.5.1 (multi-block) |
-| `tb_MACGeneration` | `tb_MACGeneration` | SP 800-38B examples 1–4 |
-| `automated_testvectors.py` | `aes128_core` & `aes_ctr` | Generated with Python |
+| `tb_aes_ctr_automatedvectors` | `aes_ctr` | Generated with Python |
+| `tb_MACGeneration` | `MACGeneration` | SP 800-38B examples 1–4 |
+| `tb_SubKey` | `SubKey` | Hand-made (MSB 0 and MSB 1) |
+| `tb_MACBlockPrep` | `MACBlockPrep` | Hand-made (non-last, full and partial last block) |
 
 ## 5. AES architecture comparison 
 | Architecture | LUTs | FFs | Fmax (MHz) | Cycles/block | Throughput (Mbit/s) |
 |---|---|---|---|---|---|
 | Iterative (128-bit) | 1320 | 329 | 189 | 12 | 2014 |
-| Unrolled | 9448 | 386 | 20 | 2 | 1303 |
+| Unrolled | 9448 | 386 | 20 | 2 | 1302 |
 | 32-bit datapath | 674 | 404 | 222 | 42 | 678 |
  
 **Chosen for the car:** 32-bit datapath, because it takes up the smallest area on the FPGA. A maximal throughput isn't needed because messages arrive only occasionally.

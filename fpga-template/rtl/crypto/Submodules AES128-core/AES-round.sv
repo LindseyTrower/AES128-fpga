@@ -28,7 +28,7 @@ module aes_round(
         .out(mix_cols_out)
     );
 
-    // A conditional is used to check if we are at the last round, because in the last round MicColumns is skipped
+    // A conditional is used to check if we are at the last round, because in the last round MixColumns is skipped
     assign mix_cols_mux_out = is_last_round ? shift_rows_out : mix_cols_out;
 
     // Step 4: AddRoundKey

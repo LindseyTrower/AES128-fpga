@@ -98,5 +98,5 @@ endmodule
       1) Finding the multiplicative inverse
       2) Applying a bitwise affine transformation matrix. Multiplying by a fixed matrix and afterwards adding the constant 0x63
     - Instead of calculating all of these values every single clockcycle, a lookuptable is used
-    - For this table I used table 4 of NIST FIPS 197 document, this was made with the use of a LLM, namely Gemini
+    - For this table I used table 4 of NIST FIPS 197 document, this was made with the use of an LLM, namely Gemini
 */

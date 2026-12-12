@@ -34,6 +34,6 @@ module invround(
         .out(invmix_columns_out)
     );
 
-    // A conditional is used to check if we are at the last round, because in the last round InvMicColumns is skipped
+    // A conditional is used to check if we are at the last round, because in the last round InvMixColumns is skipped
     assign data_out = is_last_round ? addroundkey_out : invmix_columns_out;
 endmodule

@@ -42,7 +42,7 @@ module MACBlockPrep(
     end
 endmodule
 
-// Tlen is 128 here so there is no need to truncate, if in the future 64 is chosen ipv 128, Tlen should be added as an input and the code should
+// Tlen is 128 here so there is no need to truncate, if in the future 64 is chosen instead of 128, Tlen should be added as an input and the code should
 // be adjusted accordingly
 module MACVerification(
     input logic [127:0] T_gen,  // Generated tag
@@ -58,7 +58,7 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
     input logic start,
     input logic [127:0] key,
     input logic [MLen_W -1:0] MLen,     // In bytes
-    input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation must be applied (keeping the MSB's))
+    input logic [7:0] Tlen,             // The length of the tag (can just be 128 or can be 64, but then truncation must be applied (keeping the MSBs))
                                         // (Currently unused, may be needed in the future)
     
     input logic blk_valid,
@@ -120,7 +120,7 @@ module MACGeneration #(parameter int MLen_W = 32)(      // Mlen is in bytes
         .done(aes_done)
     );
 
-    // 2. Instatiate SubKey
+    // 2. Instantiate SubKey
     SubKey u_subkey(
         .L(L),
         .K1(K1),

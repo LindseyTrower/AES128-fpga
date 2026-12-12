@@ -28,7 +28,7 @@ module aes128_decryption(
     logic [127:0] round_output;
     logic is_last;
 
-    // Instatiate the forward key expansion to walk forwards
+    // Instantiate the forward key expansion to walk forwards
     key_expansion u_key_exp(
         .key_in(current_key),
         .round(round_cnt),
@@ -146,4 +146,4 @@ endmodule
 // 1. 1 cycle to load the ciphertext and key
 // 2. 10 cycles for the keys
 // 3. 10 cycles for the 10 inverse rounds
-// 4. 1 cycles to output the plaintext
+// 4. 1 cycle to output the plaintext
