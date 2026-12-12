@@ -69,9 +69,9 @@ module tb_aes_ctr();
         last_block = is_last;
         last_bytes = valid_bytes;
 
-        // Wait for input handshake
-        do @(posedge clk);
-        while (!data_in_ready);
+        // Wait for input handshake (data_in_ready drops once the block is accepted)
+        while (data_in_ready !== 1'b0)
+            @(negedge clk);
 
         // Deactivate input valid
         @(negedge clk);
@@ -81,9 +81,7 @@ module tb_aes_ctr();
 
         // Wait until output is valid
         while (data_out_valid !== 1'b1)
-            @(posedge clk);
-
-        #1;
+            @(negedge clk);
 
         // Compare output
         if (data_out === expected_ciphertext) begin
@@ -97,7 +95,6 @@ module tb_aes_ctr();
         end
 
         // Brief gap before next test
-        @(negedge clk);
         #10;
 
     end
@@ -167,7 +164,8 @@ module tb_aes_ctr();
         );
 
         // 5. Wait for AES-CTR to finish
-        wait(busy == 1'b0);
+        while (busy !== 1'b0)
+            @(negedge clk);
         #20;
 
         // 6. Summary
