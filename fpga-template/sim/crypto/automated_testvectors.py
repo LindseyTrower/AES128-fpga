@@ -3,13 +3,8 @@ import random
 from Crypto.Cipher import AES   # pycryptodome is needed
 
 
-<<<<<<< HEAD
 MODE = "ctr"        # Which vectors to generate: "core" or "ctr"
 NUM_VECTORS = 5     # Number of random vectors
-=======
-MODE = "core"        # Which vectors to generate: "core" or "ctr"
-NUM_VECTORS = 5    # Number of random vectors
->>>>>>> 7031530d384ae5eb32723c914c0a479236fe2f87
 MAX_LEN = 256       # CTR only: longest random message in bytes
 
 def aes_ecb(key, data):
