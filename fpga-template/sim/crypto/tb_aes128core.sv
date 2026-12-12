@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
  // 0: aes128_core (iterative), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
-module tb_aes128_core #(parameter int CORE = 0)();
+module tb_aes128_core #(parameter int CORE = 2)();
 
     // Signals for the DUT
     logic clk;

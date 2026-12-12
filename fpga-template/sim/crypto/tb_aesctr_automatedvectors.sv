@@ -96,9 +96,8 @@ module tb_aes_ctr_automatedvectors();
         last_bytes = valid_bytes;
 
         // Wait for the input handshake
-        do begin
-            @(posedge clk);
-        end while (!data_in_ready);
+        while (data_in_ready !== 1'b0)
+            @(negedge clk);
 
         // Remove input
         @(negedge clk);
@@ -107,11 +106,10 @@ module tb_aes_ctr_automatedvectors();
         data_in = 128'h0;
 
         // Wait for the output
-        while (data_out_valid !== 1'b1) begin
+        while (data_out_valid !== 1'b1)
             @(posedge clk);
-        end
 
-        #1;
+        #10;
 
         // Compare
         correct = (data_out === expected);
@@ -170,8 +168,8 @@ module tb_aes_ctr_automatedvectors();
         forever begin
             // Header line: key nonce blocks_in_message last_block_byte_count
             items_read = $fscanf(file_handle, "%h %h %d %d\n", file_key, nonce, num_blocks, last_block_byte_count);
-            if (items_read != 4) break;
-
+            if (items_read != 4)
+                break;
             total_tests++;
             message_passed = 1'b1;
 
@@ -191,7 +189,8 @@ module tb_aes_ctr_automatedvectors();
                           total_tests, block_index,
                           block_passed);
 
-                if (!block_passed) message_passed = 1'b0;
+                if (!block_passed)
+                    message_passed = 1'b0;
             end
 
             if (!message_passed) begin
