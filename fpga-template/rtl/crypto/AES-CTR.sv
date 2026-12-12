@@ -42,7 +42,7 @@ module aes_ctr (
     logic [127:0] aes_data_out;
     logic aes_done;
 
-    // Instantiate the verified (against SP 800-38A vectors) AES-128 core
+    // Instantiate the verified (against SP 800-38A vectors) AES-128 core (32-bit datapath)
     aes128_core_32bit u_aes_core(
         .clk(clk),
         .rst(rst),
@@ -101,7 +101,7 @@ module aes_ctr (
                 PROCESS: begin
                     if (data_in_valid && data_in_ready) begin
                         data_buffered <= data_in;           // Save the incoming block
-                        last_buffered <= last_block;        // Save the final flag
+                        last_buffered <= last_block;        // Save the flag that indicates if this is the final block
 
                         // Only the final block can be partial, every other block uses all 16 bytes
                         bytes_buffered <= last_block ? last_bytes : 5'b10000;

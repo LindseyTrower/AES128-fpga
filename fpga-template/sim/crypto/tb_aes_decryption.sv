@@ -89,10 +89,7 @@ module tb_aes_decryption_core();
         $display("==============================================");
         $display("Starting AES-128 Decryption Core Verification");
         $display("==============================================");
-
-        // Vectors are (cipher key, ciphertext, expected plaintext): the encryption
-        // core's vectors run in reverse.
-
+        
         // TEST VECTOR 1: NIST SP 800-38A Appendix F.1.2 (ECB-AES128.Decrypt), Block #1
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
