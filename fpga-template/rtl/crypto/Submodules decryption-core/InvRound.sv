@@ -4,26 +4,26 @@ module invround(
     input logic is_last_round,
     output logic [127:0] data_out
 );
-    logic [127:0] invsub_bytes_out;
     logic [127:0] invshift_rows_out;
+    logic [127:0] invsub_bytes_out;
     logic [127:0] addroundkey_out;
     logic [127:0] invmix_columns_out;
 
-    // Step 1: InvSubBytes
-    invsubbytes u_invsubbytes(
+    // Step 1: InvShiftRows
+    invshiftrows u_invshiftrows(
         .in(data_in),
-        .out(invsub_bytes_out)
+        .out(invshift_rows_out)
     );
 
-    // Step 2: InvShiftRows
-    invshiftrows u_invshiftrows(
-        .in(invsub_bytes_out),
-        .out(invshift_rows_out)
+    // Step 2: InvSubBytes
+    invsubbytes u_invsubbytes(
+        .in(invshift_rows_out),
+        .out(invsub_bytes_out)
     );
 
     // Step 3: InvAddRoundKey (the same as AddroundKey)
     aes_addroundkey u_invaddroundkey(
-        .in(invshift_rows_out),
+        .in(invsub_bytes_out),
         .round_key(round_key),
         .out(addroundkey_out)
     );
