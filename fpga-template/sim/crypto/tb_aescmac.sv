@@ -128,7 +128,7 @@ module tb_MACGeneration;
             T_ready = 1'b0;
 
             // Small buffer before next test
-            #20
+            #20;
         end
     endtask
 
