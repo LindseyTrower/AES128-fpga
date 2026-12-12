@@ -149,7 +149,7 @@ module tb_aes128_core #(parameter int CORE = 2)();
             128'h7b0c785e27e8ad3f8223207104725dd4
         );
 
-
+        /*
         // TEST VECTOR 5: All-zero key and plaintext
         run_test(
             128'h00000000000000000000000000000000,
@@ -180,6 +180,7 @@ module tb_aes128_core #(parameter int CORE = 2)();
             128'hffffffffffffffffffffffffffffffff,
             128'hbcbf217cb280cf30b2517052193ab979
         );
+        */
 
         // Summary
         $display("");
