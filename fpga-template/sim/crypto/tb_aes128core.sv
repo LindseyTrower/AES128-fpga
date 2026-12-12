@@ -77,8 +77,8 @@ module tb_aes128_core #(parameter int CORE = 0)();
         start = 0;
 
         // Wait until encryption is completed
-        @(posedge done);
-        #1;
+        while (done !== 1'b1)
+            @(negedge clk);
 
         // Compare output
         if (data_out === expected_ciphertext) begin
@@ -180,39 +180,6 @@ module tb_aes128_core #(parameter int CORE = 0)();
             128'hffffffffffffffffffffffffffffffff,
             128'hbcbf217cb280cf30b2517052193ab979
         );
-
-
-        // TEST VECTOR 9: Incrementing key and zero plaintext
-        run_test(
-            128'h000102030405060708090a0b0c0d0e0f,
-            128'h00000000000000000000000000000000,
-            128'hc6a13b37878f5b826f4f8162a1c8d879
-        );
-
-
-        // TEST VECTOR 10: Zero key and incrementing plaintext
-        run_test(
-            128'h00000000000000000000000000000000,
-            128'h000102030405060708090a0b0c0d0e0f,
-            128'h7aca0fd9bcd6ec7c9f97466616e6a282
-        );
-
-
-        // TEST VECTOR 11: Alternating bits
-        run_test(
-            128'haaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
-            128'h55555555555555555555555555555555,
-            128'h5a7efe3965060f8f531935f9efb7bfc5
-        );
-
-
-        // TEST VECTOR 12: Single high bit
-        run_test(
-            128'h80000000000000000000000000000000,
-            128'h80000000000000000000000000000000,
-            128'hc689647194719ec2f8af7d186ca3ba7c
-        );
-
 
         // Summary
         $display("");

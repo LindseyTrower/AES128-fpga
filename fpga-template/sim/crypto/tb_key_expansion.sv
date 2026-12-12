@@ -6,8 +6,8 @@ module tb_key_expansion();
     logic [3:0] round;
     logic [127:0] key_out;
 
-    // Instantiate the Unit Under Test (UUT)
-    key_expansion uut(
+    // Instantiate the device under test
+    key_expansion dut(
         .key_in(key_in),
         .round(round),
         .key_out(key_out)
