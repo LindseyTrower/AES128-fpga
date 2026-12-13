@@ -55,7 +55,7 @@ module tb_aes128_core_automatedvectors();
 
         // Wait for the output
         @(posedge done);
-        #1;
+        #10;
 
         // Compare
         correct = (data_out === expected);

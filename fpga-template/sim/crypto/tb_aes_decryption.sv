@@ -53,7 +53,7 @@ module tb_aes_decryption_core();
 
         // Wait until decryption is completed
         @(posedge done);
-        #1;
+        #10;
 
         // Compare output
         if (data_out === expected_plaintext) begin

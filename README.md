@@ -27,7 +27,7 @@ AES-CTR is used for decryption.
 
 AES-CMAC is used to verify authenticity and uses the following submodules:
 - **SubKey:** derives K1 & K2 from L = AES_K(0^128)
-- **MACBlockPrep:** padding or XORing with K1 or K2 for the last block
+- **MACBlockPrep:** XORing with K1 for a full last block or paddding and then XORing with K2 for an incomplete last block
 - **MACGeneration:** CBC-MAC chain, which produces a tag
 - **MACVerification:** compares computed tag with the received tag
 
@@ -37,7 +37,7 @@ The following testbenches were made to verify the correctness of code:
 
 | Testbench | DUT | Vectors |
 |---|---|---|
-| `tb_aes128_core` | `aes128_core`, `aes128_core_unrolled`, `aes128_core_32bit` (chosen with `CORE`) | SP 800-38A F.1.1 + 8 edge cases |
+| `tb_aes128_core` | `aes128_core`, `aes128_core_unrolled`, `aes128_core_32bit` (chosen with `CORE`) | SP 800-38A F.1.1 |
 | `tb_aes128_core_automatedvectors` | `aes128_core_32bit` | Generated with Python |
 | `tb_key_expansion` | `key_expansion` | FIPS-197 A.1 |
 | `tb_aes_decryption_core` | `aes128_decryption` | SP 800-38A F.1.2 |

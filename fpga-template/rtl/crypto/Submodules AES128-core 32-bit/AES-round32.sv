@@ -15,6 +15,8 @@ module aes_round32(
         .out(sub_bytes_out)
     );
 
+    // Step 2: ShiftRows is done in the core
+
     // Step 3: MixColumns (one column)
     aes_mixcolumn32 u_mixcolumn(
         .in(sub_bytes_out),

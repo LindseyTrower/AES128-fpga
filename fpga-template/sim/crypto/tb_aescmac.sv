@@ -59,7 +59,7 @@ module tb_MACGeneration;
         blk_valid = 1'b0;
         blk_data = 128'h0;
         last_block = 1'b0;
-        last_bytes = 128'h0;
+        last_bytes = 5'd0;
     end
     endtask
 
