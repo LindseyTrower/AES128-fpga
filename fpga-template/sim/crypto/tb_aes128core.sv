@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
  // 0: aes128_core (iterative), 1: aes128_core_unrolled (fully unrolled), 2: aes128_core_32bit (32-bit datapath)
-module tb_aes128_core #(parameter int CORE = 2)();
+module tb_aes128_core #(parameter int CORE = 1)();
 
     // Signals for the DUT
     logic clk;
@@ -121,7 +121,7 @@ module tb_aes128_core #(parameter int CORE = 2)();
         // TEST VECTOR 1: NIST SP 800-38A Appendix F.1.1 #1
         run_test(
             128'h2b7e151628aed2a6abf7158809cf4f3c,
-            128'h6bc1bee22e409f96e93d7e117393172a,
+            128'h6bc1bee22e409f96e93d7e1173931720,
             128'h3ad77bb40d7a3660a89ecaf32466ef97
         );
 

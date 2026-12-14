@@ -107,7 +107,7 @@ module tb_aes_ctr_automatedvectors();
 
         // Wait for the output
         while (data_out_valid !== 1'b1)
-            @(negdedge clk);
+            @(negedge clk);
 
         #10;
 
